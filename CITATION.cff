@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use or reference this concept and software in your research or hackathon submission, please cite it as below."
+authors:
+  - family-names: "Garg"
+    given-names: "Anmol"
+    orcid: "https://orcid.org/0000-0000-0000-0000"
+title: "PulmoWarn: Dual-Modal Acoustic and Transcutaneous Monitoring for Early Respiratory Deterioration"
+version: 1.0.0
+date-released: 2026-10-31
+url: "https://github.com/AnmolGarg8/Pulmowarn"
+license: MIT
+keywords:
+  - COPD
+  - respiratory deterioration
+  - sputum detection
+  - rhonchi acoustic sensing
+  - transcutaneous CO2
+  - biomedical signal processing
+  - digital health
+  - affordable healthcare

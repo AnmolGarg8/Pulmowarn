@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { LiveMicEngine } from './liveMic.js';
+import { ImpactEstimator } from './impactEstimator.js';
+import { setLanguage, getLanguage, t } from './i18n.js';
+import { SCENARIOS } from './scenarios.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -109,14 +113,69 @@ let selectedBeat = 0;
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
     initNavigation();
-    // initCounters(); // Replaced by initHeroCounters IIFE
     initThreeJS();
     initStickyScroll();
-    // initDemoSection(); // Moved to self-contained script in index.html
     initRevealAnimations();
     initParticles('hero-particles');
     initParticles('cta-particles');
+
+    // Hackathon 2027 Upgrades: Live Mic & Impact Estimator
+    try {
+      const micEngine = new LiveMicEngine();
+      micEngine.init('live-mic-section');
+      window.PW_LIVE_MIC = micEngine;
+
+      const estimator = new ImpactEstimator();
+      estimator.init('impact-estimator-container');
+      window.PW_ESTIMATOR = estimator;
+
+      initAccessibilityAndI18n();
+    } catch (e) {
+      console.warn('Failed to initialize advanced interactive panels:', e);
+    }
 });
+
+function initAccessibilityAndI18n() {
+  // Bilingual Language Toggle
+  const langBtn = document.getElementById('lang-toggle-btn');
+  if (langBtn) {
+    langBtn.addEventListener('click', () => {
+      const next = getLanguage() === 'en' ? 'hi' : 'en';
+      setLanguage(next);
+      langBtn.textContent = next === 'en' ? '🇮🇳 हिंदी' : '🇬🇧 English';
+    });
+  }
+
+  // Large Text Toggle
+  const textBtn = document.getElementById('a11y-large-text');
+  if (textBtn) {
+    textBtn.addEventListener('click', () => {
+      const isLarge = document.documentElement.getAttribute('data-text-size') === 'large';
+      if (isLarge) {
+        document.documentElement.removeAttribute('data-text-size');
+        textBtn.classList.remove('active');
+      } else {
+        document.documentElement.setAttribute('data-text-size', 'large');
+        textBtn.classList.add('active');
+      }
+    });
+  }
+
+  // High Contrast Toggle
+  const contrastBtn = document.getElementById('a11y-high-contrast');
+  if (contrastBtn) {
+    contrastBtn.addEventListener('click', () => {
+      const isHigh = document.documentElement.getAttribute('data-contrast') === 'high';
+      if (isHigh) {
+        document.documentElement.removeAttribute('data-contrast');
+        contrastBtn.classList.remove('active');
+      } else {
+        document.documentElement.setAttribute('data-contrast', 'high');
+        contrastBtn.classList.add('active');
+      }
+    });
+  }
+}
 
 // Wait for complete DOM + scripts before demo init
 // Demo logic and data moved to index.html to ensure reliability.
@@ -440,24 +499,24 @@ function initRevealAnimations() {
 }
 
 (function initHeroCounters() {
-  // Hardcoded counter definitions — no data attributes needed
+  // Verified Indian & global epidemiology counter definitions
   const COUNTER_DEFS = [
     {
       selector: '.impact-number:nth-child(1)',
-      target: 380,
-      format: function(v) { return v + 'M'; }
+      target: 55,
+      format: function(v) { return v + '.3M'; }
     },
     {
       selector: '.impact-number:nth-child(2)', 
-      target: 18000,
+      target: 840,
       format: function(v) { 
-        return '$' + v.toLocaleString('en-US'); 
+        return (v / 100).toFixed(1) + ' Lakh'; 
       }
     },
     {
       selector: '.impact-number:nth-child(3)',
       target: 0,
-      format: function(v) { return '0'; }
+      format: function(v) { return 'Zero'; }
     },
     {
       selector: '.impact-number:nth-child(4)',
