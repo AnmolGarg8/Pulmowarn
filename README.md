@@ -279,14 +279,13 @@ See [docs/references.md](docs/references.md) for full academic citations, includ
 ## 👥 Hackathon Team Information
 - **Event**: Hack for Social Cause 2027 (Govt. of India, MoYAS + IIT Bombay)
 - **Theme**: Healthcare, Wellbeing & Service Delivery
-- **Team Name**: [TODO: fill]
-- **Team ID**: [TODO: fill]
-- **State / Union Territory**: [TODO: fill]
+- **Team Name**: Error Trackors
+- **Team ID**: HSC|DL|00087
+- **State / Union Territory**: Delhi
 - **Team Members**:
-  - **Anmol Garg** (Lead Developer & Biomedical Architecture) — [TODO: fill details/college]
-  - [TODO: fill Member 2 name & role]
-  - [TODO: fill Member 3 name & role]
-  - [TODO: fill Member 4 name & role]
+  - **Anmol Garg** (Lead Developer & Biomedical Architecture) — VIPS-TC
+  - **Tanush Yadav** (Hardware and Software Integration)- VIPS-TC
+  - **Trisha Garg** (Research and Prototype Testing)- IGDTUW
 
 ---
 
