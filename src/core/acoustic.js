@@ -117,7 +117,7 @@ export class AcousticAnalyzer {
   }
 
   /**
-   * Processes a single ~10-second analysis frame.
+   * Processes a single ~10-second analysis frame or discrete scenario ratio.
    * 
    * @param {Object} frameData
    * @param {Float32Array|Array<number>} [frameData.samples] - Time-domain audio buffer
@@ -125,6 +125,8 @@ export class AcousticAnalyzer {
    * @param {number} [frameData.sampleRate=4000] - Sample rate
    * @param {number} [frameData.motionLevel=0] - Measured IMU motion/vibration level (in G)
    * @param {boolean} [frameData.speechDetected=false] - External voice activity detector flag
+   * @param {number} [frameData.ratio] - Directly provided rhonchi band energy ratio (0.0 to 1.0)
+   * @param {number} [frameData.durationMinutes=0] - Elapsed duration for scenario stepping
    * @returns {{
    *   ratio: number,
    *   confidence: number,
@@ -134,7 +136,7 @@ export class AcousticAnalyzer {
    *   noiseFloor: number
    * }}
    */
-  processFrame({ samples, frequencyData, sampleRate = CONFIG.ACOUSTIC.SAMPLE_RATE, motionLevel = 0, speechDetected = false } = {}) {
+  processFrame({ samples, frequencyData, sampleRate = CONFIG.ACOUSTIC.SAMPLE_RATE, motionLevel = 0, speechDetected = false, ratio: directRatio, durationMinutes = 0 } = {}) {
     // 1. Motion & Speech Artefact Gating
     const isMotionArtefact = motionLevel > CONFIG.ACOUSTIC.SPEECH_IMU_G_THRESHOLD;
     if (isMotionArtefact || speechDetected) {
@@ -153,7 +155,9 @@ export class AcousticAnalyzer {
     this.isSpeechOrMotionPaused = false;
 
     // 2. Compute Band Energy Ratio
-    const { ratio } = AcousticAnalyzer.calculateBandEnergyRatio({ samples, frequencyData, sampleRate });
+    const ratio = typeof directRatio === 'number'
+      ? directRatio
+      : AcousticAnalyzer.calculateBandEnergyRatio({ samples, frequencyData, sampleRate }).ratio;
     this.lastRatio = ratio;
 
     // 3. Adaptive Noise-Floor Tracking
@@ -176,15 +180,19 @@ export class AcousticAnalyzer {
     this.lastConfidence = confidence;
 
     // 5. Temporal Persistence Rule
+    const frameInc = durationMinutes > 0
+      ? (this.demoMode ? Math.max(1, Math.round(durationMinutes)) : Math.max(1, Math.round(durationMinutes * 6)))
+      : 1;
+
     if (ratio >= this.threshold) {
-      this.consecutiveAboveThresholdFrames++;
+      this.consecutiveAboveThresholdFrames += frameInc;
       if (this.consecutiveAboveThresholdFrames >= this.requiredConsecutiveFrames) {
         this.isSustainedAlert = true;
       }
     } else {
       // Rapid reset on clear signal: if below threshold for 2 frames, drop alert
       if (this.consecutiveAboveThresholdFrames > 0) {
-        this.consecutiveAboveThresholdFrames = Math.max(0, this.consecutiveAboveThresholdFrames - 2);
+        this.consecutiveAboveThresholdFrames = Math.max(0, this.consecutiveAboveThresholdFrames - 2 * frameInc);
       }
       if (this.consecutiveAboveThresholdFrames === 0) {
         this.isSustainedAlert = false;

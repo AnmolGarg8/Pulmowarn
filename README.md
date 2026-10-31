@@ -31,7 +31,7 @@ Chronic Obstructive Pulmonary Disease (COPD) is one of India's most devastating 
 - **55.3 Million Cases in India**: India accounts for **32% of global chronic respiratory disease DALYs** (Disability-Adjusted Life Years), with **53.7% of COPD DALYs in India directly attributable to air pollution** (*Sinha et al., Lancet Glob Health 2018;6(12):e1363-e1374, doi:10.1016/S2214-109X(18)30409-1*).
 - **8.4 Lakh (840,000) Annual Deaths in India**: COPD causes approximately 840,000 deaths annually across India (*Salvi et al., Respirology "Letter from India"*).
 - **3.3 Million Deaths Globally (2019)**: India is projected to shoulder the **3rd-highest COPD economic burden worldwide** between 2020 and 2050 (*Lancet Global Health 2023*).
-- **Cost Barrier of Clinical Monitoring**: Standard clinical transcutaneous CO₂ (tcPCO₂) monitors cost **USD 10,000+ (approximately ₹8,00,000+)** (*[TODO: add source]*), restricting continuous hypercapnia monitoring strictly to tertiary ICUs.
+- **Cost Barrier of Clinical Monitoring**: Clinical transcutaneous CO2 monitors cost in the order of USD 10,000+ (about Rs 8 lakh+), as cited in the project research paper (Garg A.), restricting continuous hypercapnia monitoring strictly to tertiary ICUs.
 
 ---
 
@@ -126,7 +126,8 @@ Detailed design documentation: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 ```
 Pulmowarn/
 ├── .github/
-│   └── ci-workflow.yml            # CI workflow template: npm ci, npm test, npm run build
+│   └── workflows/
+│       └── ci.yml                 # GitHub Actions CI: npm ci, npm test, npm run build
 ├── data/
 │   └── sample/
 │       ├── README.md              # Synthetic data guide & ICBHI 2017 benchmark instructions
@@ -155,7 +156,8 @@ Pulmowarn/
 │   ├── scenarios.js               # Clinical simulation scenarios & comparative models
 │   └── style.css                  # Production design system, responsive & a11y styles
 ├── tests/
-│   └── core.test.js               # Comprehensive Vitest unit tests (24 test cases passing)
+│   ├── core.test.js               # Comprehensive Vitest unit tests (24 test cases passing)
+│   └── scenarios.test.js          # Scenario simulation verification tests
 ├── .gitignore                     # Clean environment ignores
 ├── CITATION.cff                   # Citation metadata
 ├── CONTRIBUTING.md                 # Contribution guidelines
@@ -260,8 +262,13 @@ npm test
 
 ## 📄 AI-Use Disclosure
 In compliance with the **Hack for Social Cause 2027** evaluation guidelines:
-- **Concept, Clinical Literature Review & Architecture**: Conceived and authored by the team.
-- **Generative AI Tools Used**: Used for boilerplate assistance, styling optimization, and documentation proofreading.
+- **Concept, Clinical Rationale, Alert Design & Research Paper**: The team's own original work.
+- **Generative AI Tools Used**:
+  - **Google Antigravity**: Code generation and refactoring across the front-end simulation and utility modules.
+  - **NotebookLM**: Presentation drafting strictly from the team's own research documents and authored sources.
+  - **Claude**: Technical documentation structuring and competition form drafting.
+- **Verification**: All AI output was reviewed and verified by the team.
+- **Overall AI Contribution**: Approximately 30% of the final work.
 - See detailed breakdown: [docs/AI_USE_DISCLOSURE.md](docs/AI_USE_DISCLOSURE.md).
 
 ---
@@ -283,9 +290,9 @@ See [docs/references.md](docs/references.md) for full academic citations, includ
 - **Team ID**: HSC|DL|00087
 - **State / Union Territory**: Delhi
 - **Team Members**:
-  - **Anmol Garg** (Lead Developer & Biomedical Architecture) — VIPS-TC
-  - **Tanush Yadav** (Hardware and Software Integration)- VIPS-TC
-  - **Trisha Garg** (Research and Prototype Testing)- IGDTUW
+  - **Anmol Garg** (Team Lead, Prototype Developer, B.Tech AI & Data Science 3rd year, Vivekanand Institute of Professional Studies, Delhi)
+  - **Tanush Yadav** (Hardware-Software Integration, B.Tech AI & Data Science 3rd year, VIPS Delhi)
+  - **Trisha Garg** (Research and Prototype Testing, CSE 1st year, IGDTUW Delhi)
 
 ---
 

@@ -5,6 +5,11 @@ import { LiveMicEngine } from './liveMic.js';
 import { ImpactEstimator } from './impactEstimator.js';
 import { setLanguage, getLanguage, t } from './i18n.js';
 import { SCENARIOS } from './scenarios.js';
+import { CONFIG } from './core/config.js';
+import { Co2Tracker } from './core/co2.js';
+import { AlertArbiter } from './core/alertArbiter.js';
+import { AcousticAnalyzer } from './core/acoustic.js';
+import { simulateScenario } from './core/simulator.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -18,97 +23,6 @@ const COLORS = {
     text: 0xF1F5F9,
     secondary: 0x94A3B8
 };
-
-const BEATS = [
-  {
-    time: '2:00 AM',
-    title: 'Baseline — all stable',
-    status: 'NORMAL',
-    statusColor: '#22C55E',
-    deviceState: 'normal',
-    co2: 42,
-    description: 'Rajan is asleep. PulmoWarn monitors continuously. CO₂ at personal baseline of 42 mmHg. Airways completely clear.',
-    notification: null,
-    co2Points: [42, 42, 42, 41, 42]
-  },
-  {
-    time: '2:11 AM',
-    title: 'Mucus accumulating — rhonchi detected',
-    status: 'ACOUSTIC DETECTING',
-    statusColor: '#F59E0B',
-    deviceState: 'detecting',
-    co2: 43,
-    description: 'The MEMS microphone detects turbulent low-frequency sound in the 100–300 Hz range. Mucus is pooling in the bronchial airways. Classifier confidence score: rising.',
-    notification: null,
-    co2Points: [42, 42, 42, 41, 42, 43, 43]
-  },
-  {
-    time: '2:14 AM',
-    title: 'Layer 0 alert fires',
-    status: 'SPUTUM ALERT',
-    statusColor: '#F59E0B',
-    deviceState: 'amber',
-    co2: 44,
-    description: '3 consecutive minutes of confirmed rhonchi signal. Layer 0 fires — earliest possible intervention. CO₂ has not yet risen above baseline.',
-    notification: {
-      app: 'PulmoWarn',
-      title: 'Airways sound congested.',
-      body: 'Try airway clearance now — sit upright, slow deep breath, huff coughing.',
-      color: '#F59E0B'
-    },
-    co2Points: [42, 42, 42, 41, 42, 43, 43, 44, 44]
-  },
-  {
-    time: '2:26 AM',
-    title: 'CO₂ rising — Layer 1',
-    status: 'CO₂ RISING',
-    statusColor: '#EAB308',
-    deviceState: 'yellow',
-    co2: 50,
-    description: 'Rajan did not respond to the Layer 0 alert. Blockage remains. CO₂ now 16% above personal baseline and sustained for 10+ minutes. Caregiver Priya notified via push notification.',
-    notification: {
-      app: 'PulmoWarn',
-      title: 'Airways congested + CO₂ rising.',
-      body: 'Airway clearance has not resolved the problem. Contact your medical provider now.',
-      color: '#EAB308'
-    },
-    co2Points: [42,42,42,41,42,43,43,44,44,45,46,48,50,50]
-  },
-  {
-    time: '2:47 AM',
-    title: 'Critical — Layer 2',
-    status: '!! CRITICAL !!',
-    statusColor: '#EF4444',
-    deviceState: 'red',
-    co2: 60,
-    description: 'CO₂ now 30% above baseline. Layer 2 fires. Continuous buzzer active. Urgent SMS sent to ALL registered caregivers. Priya enters the room immediately.',
-    notification: {
-      app: 'PulmoWarn — URGENT',
-      title: 'CRITICAL ALERT',
-      body: 'CO₂ at critical level. Immediate medical evaluation required. Do not leave patient.',
-      color: '#EF4444'
-    },
-    co2Points: [42,42,42,41,42,43,43,44,44,45,46,48,50,50,52,55,58,60]
-  },
-  {
-    time: '2:55 AM',
-    title: 'Recovering — crisis averted',
-    status: 'RECOVERING',
-    statusColor: '#22C55E',
-    deviceState: 'normal',
-    co2: 44,
-    description: 'Priya helps Rajan sit upright and perform chest physiotherapy. Airways clearing. CO₂ returning to baseline. Device transitions back to green. No ambulance. No hospital.',
-    notification: {
-      app: 'PulmoWarn',
-      title: 'Patient recovering.',
-      body: 'CO₂ returning to baseline. Airways clearing. Continue monitoring.',
-      color: '#22C55E'
-    },
-    co2Points: [42,42,42,41,42,43,43,44,44,45,46,48,50,50,52,55,58,60,56,52,47,44]
-  }
-];
-
-let selectedBeat = 0;
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -132,6 +46,10 @@ document.addEventListener('DOMContentLoaded', () => {
       initAccessibilityAndI18n();
     } catch (e) {
       console.warn('Failed to initialize advanced interactive panels:', e);
+    }
+
+    if (window.PW_DEMO) {
+      window.PW_DEMO.init();
     }
 });
 
@@ -177,8 +95,6 @@ function initAccessibilityAndI18n() {
   }
 }
 
-// Wait for complete DOM + scripts before demo init
-// Demo logic and data moved to index.html to ensure reliability.
 function initParticles(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
@@ -264,11 +180,9 @@ function initNavigation() {
   const navObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        // Remove active from all links
         document.querySelectorAll('.nav-link')
           .forEach(l => l.classList.remove('active'));
         
-        // Find matching link using href attribute
         const sectionId = entry.target.id;
         const matchingLink = document.querySelector(
           `.nav-link[href="#${sectionId}"]`
@@ -283,7 +197,6 @@ function initNavigation() {
     rootMargin: '-64px 0px 0px 0px'
   });
 
-  // Observe ONLY content sections, NOT the hero
   const navTargets = [
     'problem-section', 'solution-section',
     'demo-section', 'research-section'
@@ -319,9 +232,6 @@ function initNavigation() {
   // Add top padding to body for fixed nav
   document.body.style.paddingTop = '64px';
 }
-
-
-// initCounters and runCounterAnimation replaced by initHeroCounters at bottom of file.
 
 // --- THREE.JS DEVICE RENDER ---
 function initThreeJS() {
@@ -390,8 +300,8 @@ function initThreeJS() {
         camera.lookAt(0, 0, 0);
 
         // Animation
-        let targetRotationX = -0.2; // Initial tilt
-        let targetRotationY = 0.5;  // Initial angle
+        let targetRotationX = -0.2;
+        let targetRotationY = 0.5;
 
         const animate = () => {
             requestAnimationFrame(animate);
@@ -459,16 +369,470 @@ function updateSolutionOLED(state, text) {
     }
 }
 
-// Interactive demo functions removed. Logic is now in index.html for zero-dependency execution.
+// --- INTERACTIVE CLINICAL SIMULATION (Single Source of Truth) ---
+export const PW_DEMO = {
+  currentScenario: 1, // Default to Scenario 2 (44m lead time)
+  currentBeat: 0,
+  animT: 0,
+  animRunning: false,
+  scenarios: SCENARIOS.map(sc => simulateScenario(sc)),
 
+  switchScenario(idx) {
+    this.currentScenario = idx;
+    this.currentBeat = 0;
 
+    for (let i = 0; i < 4; i++) {
+      const tab = document.getElementById('scenario-tab-' + i);
+      if (tab) {
+        if (i === idx) tab.classList.add('active');
+        else tab.classList.remove('active');
+      }
+    }
 
-function roundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath(); ctx.moveTo(x+r, y); ctx.lineTo(x+w-r, y); ctx.quadraticCurveTo(x+w, y, x+w, y+r); ctx.lineTo(x+w, y+h-r); ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h); ctx.lineTo(x+r, y+h); ctx.quadraticCurveTo(x, y+h, x, y+h-r); ctx.lineTo(x, y+r); ctx.quadraticCurveTo(x, y, x+r, y); ctx.closePath();
+    const descEl = document.getElementById('scenario-desc-pill');
+    if (descEl) descEl.textContent = this.scenarios[idx].subtitle || this.scenarios[idx].title;
+
+    const leadTimePill = document.getElementById('lead-time-pill');
+    if (leadTimePill) {
+      if (this.scenarios[idx].hasLeadTime) {
+        leadTimePill.style.display = 'inline-flex';
+        leadTimePill.innerHTML = `<span>⏱️</span> <strong>${this.scenarios[idx].leadTimeMinutes} MINUTES GAINED</strong> <span style="font-size:11px;color:#94A3B8;font-weight:400;">(Earlier than CO₂ / SpO₂)</span>`;
+      } else {
+        leadTimePill.style.display = 'none';
+      }
+    }
+
+    this.buildTimeline();
+    this.update();
+  },
+
+  get beats() {
+    return this.scenarios[this.currentScenario].beats;
+  },
+
+  buildTimeline() {
+    const container = document.getElementById('demo-timeline');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const self = this;
+    this.beats.forEach((beat, i) => {
+      const isActive = (i === self.currentBeat);
+      const div = document.createElement('div');
+
+      div.style.cssText = [
+        'display:flex',
+        'align-items:center',
+        'gap:12px',
+        'padding:12px 16px',
+        'border-radius:10px',
+        'cursor:pointer',
+        'margin-bottom:6px',
+        'transition:background 0.2s, border-color 0.2s',
+        isActive
+          ? `background:${beat.statusColor}12;border:1px solid ${beat.statusColor}44`
+          : 'background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06)'
+      ].join(';');
+
+      div.innerHTML =
+        `<div style="width:10px;height:10px;border-radius:50%;background:${beat.statusColor};flex-shrink:0;${isActive ? `box-shadow:0 0 8px ${beat.statusColor};` : ''}"></div>`
+        + '<div style="flex:1;min-width:0">'
+        + `<div style="font-family:JetBrains Mono,monospace;font-size:11px;color:${beat.statusColor};margin-bottom:2px">${beat.time}</div>`
+        + `<div style="font-family:Inter,sans-serif;font-size:13px;color:${isActive ? '#F1F5F9' : '#94A3B8'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${beat.title}</div>`
+        + '</div>'
+        + `<div style="font-family:monospace;font-size:9px;padding:3px 7px;border-radius:4px;border:1px solid ${beat.statusColor}33;color:${beat.statusColor};white-space:nowrap;flex-shrink:0">${beat.status}</div>`;
+
+      div.addEventListener('click', () => {
+        self.currentBeat = i;
+        self.update();
+        self.buildTimeline();
+      });
+      div.addEventListener('mouseenter', () => {
+        if (i !== self.currentBeat) {
+          div.style.background = 'rgba(255,255,255,0.04)';
+        }
+      });
+      div.addEventListener('mouseleave', () => {
+        if (i !== self.currentBeat) {
+          div.style.background = 'rgba(255,255,255,0.02)';
+        }
+      });
+
+      container.appendChild(div);
+    });
+  },
+
+  update() {
+    const beat = this.beats[this.currentBeat];
+    if (!beat) return;
+
+    // Status badge & desc
+    const badge = document.getElementById('demo-status-badge');
+    const desc  = document.getElementById('demo-status-desc');
+    const card  = document.getElementById('demo-status-card');
+    if (badge) {
+      badge.textContent = beat.status;
+      badge.style.color = beat.statusColor;
+    }
+    if (desc) desc.textContent = beat.desc;
+    if (card) card.style.borderColor = beat.statusColor + '22';
+
+    // Draw phone notification
+    this.drawPhone();
+
+    // Draw CO2 graph
+    this.drawGraph();
+
+    // Update insight
+    const insight = document.getElementById('demo-insight-text');
+    if (insight) {
+      if (this.scenarios[this.currentScenario].hasLeadTime && this.currentBeat >= 2) {
+        const lt = this.scenarios[this.currentScenario].leadTimeMinutes;
+        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Key insight:</span> `
+          + `PulmoWarn detected the problem early at ${this.beats[1]?.time || '2:11 AM'} — `
+          + `<strong style="color:#00C896">${lt} minutes</strong> `
+          + `before critical emergency threshold was reached.`;
+      } else {
+        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Key insight:</span> `
+          + `PulmoWarn monitors dual acoustic and transcutaneous CO₂ biosensors in continuous real-time equilibrium.`;
+      }
+    }
+  },
+
+  drawDevice() {
+    const canvas = document.getElementById('demo-device-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const beat = this.beats[this.currentBeat];
+    if (!beat) return;
+    const t = this.animT;
+
+    ctx.fillStyle = '#08101E';
+    ctx.fillRect(0, 0, W, H);
+
+    // Device body
+    ctx.fillStyle = '#EFEFED';
+    this.rrect(ctx, 24, 16, W-48, H-32, 12);
+    ctx.fill();
+
+    // Teal trim
+    ctx.strokeStyle = '#00C896';
+    ctx.lineWidth = 2.5;
+    this.rrect(ctx, 24, 16, W-48, H-32, 12);
+    ctx.stroke();
+
+    // OLED area
+    ctx.fillStyle = '#050A12';
+    this.rrect(ctx, 52, 32, W-104, H-64, 6);
+    ctx.fill();
+
+    // Sensor dot
+    ctx.fillStyle = '#1A2A3A';
+    ctx.beginPath();
+    ctx.arc(40, H/2, 7, 0, Math.PI*2);
+    ctx.fill();
+    ctx.strokeStyle = '#2A3A4A';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // OLED content
+    const ox = 52, oy = 32, ow = W-104, oh = H-64;
+    const cx = ox + ow/2, cy = oy + oh/2;
+
+    // Scanlines
+    for (let sy = oy; sy < oy+oh; sy += 3) {
+      ctx.fillStyle = 'rgba(0,200,150,0.015)';
+      ctx.fillRect(ox, sy, ow, 1);
+    }
+
+    if (beat.oledState === 'normal' || beat.oledState === 'detecting') {
+      const pulse = 0.5 + Math.sin(t * 2.0) * 0.5;
+      const gr = ctx.createRadialGradient(ox+24, cy, 0, ox+24, cy, 18+pulse*6);
+      gr.addColorStop(0, `rgba(34,197,94,${0.8+pulse*0.2})`);
+      gr.addColorStop(1, 'rgba(34,197,94,0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath();
+      ctx.arc(ox+24, cy, 24+pulse*6, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = '#22C55E';
+      ctx.font = 'bold 12px monospace';
+      ctx.textAlign = 'left';
+      const label = beat.oledState === 'normal' ? 'NORMAL' : 'DETECTING';
+      ctx.fillText(label, ox+50, cy-10);
+      ctx.font = '10px monospace';
+      ctx.fillStyle = '#166534';
+      ctx.fillText(`CO\u2082: ${beat.co2} mmHg`, ox+50, cy+6);
+      ctx.fillText(`AIRWAYS: ${beat.oledState === 'normal' ? 'CLEAR' : 'PATTERN?'}`, ox+50, cy+20);
+    } else if (beat.oledState === 'amber' || beat.oledState === 'yellow') {
+      const col = beat.oledState === 'amber' ? '#F59E0B' : '#EAB308';
+      const blk = Math.sin(t * 4.0) > 0;
+      ctx.fillStyle = blk ? col : '#5A3500';
+      ctx.beginPath();
+      ctx.arc(ox+22, cy, 15, 0, Math.PI*2);
+      ctx.fill();
+
+      ctx.fillStyle = col;
+      ctx.font = 'bold 11px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText(beat.status.includes('DUAL') ? 'DUAL ALERT' : 'ALERT', ox+46, cy-10);
+      ctx.font = '9px monospace';
+      ctx.fillStyle = '#8A5A00';
+      ctx.fillText(`CO\u2082: ${beat.co2} mmHg`, ox+46, cy+6);
+      ctx.fillText('CLEAR AIRWAY', ox+46, cy+20);
+    } else if (beat.oledState === 'red') {
+      const blk2 = Math.sin(t * 6.5) > 0;
+      if (blk2) {
+        ctx.fillStyle = 'rgba(239,68,68,0.12)';
+        ctx.fillRect(ox, oy, ow, oh);
+      }
+      ctx.fillStyle = blk2 ? '#EF4444' : '#7F1D1D';
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      const title = beat.isEmergencyDispatched ? '!! 108 DISPATCH !!' : '!! CRITICAL !!';
+      ctx.fillText(title, cx, cy-12);
+      ctx.font = '10px monospace';
+      ctx.fillStyle = blk2 ? '#FCA5A5' : '#DC2626';
+      ctx.fillText(`CO\u2082: ${beat.co2} mmHg`, cx, cy+6);
+      const subtitle = beat.isEmergencyDispatched ? 'AMBULANCE CALLED' : 'CALL FOR HELP';
+      ctx.fillText(subtitle, cx, cy+22);
+      ctx.textAlign = 'left';
+    }
+  },
+
+  drawPhone() {
+    const canvas = document.getElementById('demo-phone-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const W = canvas.width, H = canvas.height;
+    const beat = this.beats[this.currentBeat];
+    if (!beat) return;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0A1220';
+    this.rrect(ctx, 0, 0, W, H, 10);
+    ctx.fill();
+
+    if (!beat.notifTitle) {
+      ctx.fillStyle = '#334155';
+      ctx.font = '12px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('No alerts — patient stable', W/2, H/2+4);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    // Notification card
+    ctx.fillStyle = 'rgba(255,255,255,0.04)';
+    ctx.strokeStyle = (beat.notifColor || '#EF4444') + '30';
+    ctx.lineWidth = 1;
+    this.rrect(ctx, 8, 6, W-16, H-12, 8);
+    ctx.fill(); ctx.stroke();
+
+    // Dot + app name
+    ctx.fillStyle = beat.notifColor || '#EF4444';
+    ctx.beginPath();
+    ctx.arc(20, 22, 5, 0, Math.PI*2);
+    ctx.fill();
+    ctx.font = 'bold 10px monospace';
+    ctx.fillText('PulmoWarn', 30, 26);
+
+    // Time
+    ctx.fillStyle = '#475569';
+    ctx.font = '9px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(beat.time, W-12, 26);
+    ctx.textAlign = 'left';
+
+    // Title
+    ctx.fillStyle = '#F1F5F9';
+    ctx.font = 'bold 12px Inter, sans-serif';
+    ctx.fillText(beat.notifTitle, 14, 46);
+
+    // Body text (wrapped)
+    ctx.fillStyle = '#64748B';
+    ctx.font = '10px Inter, sans-serif';
+    const words = (beat.notifBody || '').split(' ');
+    let line = '', ly = 62;
+    for (let wi = 0; wi < words.length; wi++) {
+      const test = line + words[wi] + ' ';
+      if (ctx.measureText(test).width > W-28 && line) {
+        ctx.fillText(line.trim(), 14, ly);
+        line = words[wi] + ' '; ly += 13;
+      } else { line = test; }
+    }
+    if (line) ctx.fillText(line.trim(), 14, ly);
+  },
+
+  drawGraph() {
+    const canvas = document.getElementById('demo-co2-graph');
+    if (!canvas) return;
+    const W = canvas.width, H = canvas.height;
+    canvas.width = W; // force redraw clear
+    const ctx = canvas.getContext('2d');
+    ctx.clearRect(0, 0, W, H);
+
+    const P = { t: 12, r: 16, b: 24, l: 38 };
+    const gW = W - P.l - P.r, gH = H - P.t - P.b;
+    const minV = 36, maxV = 68;
+    const beat = this.beats[this.currentBeat];
+    if (!beat) return;
+
+    const toX = (i, total) => P.l + (i / Math.max(total-1, 1)) * gW;
+    const toY = (v) => P.t + gH - ((v - minV) / (maxV - minV)) * gH;
+
+    // Dynamic thresholds derived strictly from core CONFIG
+    const baselineCo2 = 42.0;
+    const l1Threshold = Math.round(baselineCo2 * (1 + CONFIG.CO2.LAYER_1_THRESHOLD_PCT / 100)); // 48
+    const l2Threshold = Math.round(baselineCo2 * (1 + CONFIG.CO2.LAYER_2_CRITICAL_PCT / 100));   // 55
+
+    // Danger zone fills
+    ctx.fillStyle = 'rgba(239,68,68,0.07)';
+    ctx.fillRect(P.l, toY(l2Threshold), gW, toY(maxV) - toY(l2Threshold));
+    ctx.fillStyle = 'rgba(245,158,11,0.07)';
+    ctx.fillRect(P.l, toY(l1Threshold), gW, toY(l2Threshold) - toY(l1Threshold));
+
+    // Threshold reference lines
+    const thresholds = [
+      [baselineCo2, '#22C55E', 'baseline'],
+      [l1Threshold, '#EAB308', 'L1'],
+      [l2Threshold, '#EF4444', 'L2']
+    ];
+    thresholds.forEach(th => {
+      ctx.strokeStyle = th[1] + '50';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 5]);
+      ctx.beginPath();
+      ctx.moveTo(P.l, toY(th[0]));
+      ctx.lineTo(P.l + gW, toY(th[0]));
+      ctx.stroke();
+      ctx.fillStyle = th[1] + '80';
+      ctx.font = '8px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(th[2], P.l + gW, toY(th[0]) - 3);
+    });
+    ctx.setLineDash([]);
+    ctx.textAlign = 'left';
+
+    // Y axis labels
+    [36, baselineCo2, l1Threshold, l2Threshold, 68].forEach(v => {
+      ctx.fillStyle = '#374151';
+      ctx.font = '8px monospace';
+      ctx.textAlign = 'right';
+      ctx.fillText(v, P.l - 3, toY(v) + 3);
+    });
+    ctx.textAlign = 'left';
+
+    // Collect all points up to current beat
+    const allPts = [];
+    for (let b = 0; b <= this.currentBeat; b++) {
+      (this.beats[b].graphPts || [this.beats[b].co2]).forEach(v => {
+        allPts.push(v);
+      });
+    }
+    if (allPts.length < 2) return;
+
+    // Draw coloured line segments based on thresholds
+    for (let i = 1; i < allPts.length; i++) {
+      const v = allPts[i];
+      const segCol = v >= l2Threshold ? '#EF4444'
+                   : v >= l1Threshold ? '#EAB308'
+                   : v >= 44 ? '#F59E0B'
+                   : '#22C55E';
+      ctx.strokeStyle = segCol;
+      ctx.lineWidth = 2.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(toX(i - 1, allPts.length), toY(allPts[i - 1]));
+      ctx.lineTo(toX(i, allPts.length), toY(v));
+      ctx.stroke();
+    }
+
+    // End dot
+    const lastV = allPts[allPts.length - 1];
+    const lastX = toX(allPts.length - 1, allPts.length);
+    const lastY = toY(lastV);
+    ctx.fillStyle = beat.statusColor;
+    ctx.beginPath();
+    ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = beat.statusColor;
+    ctx.font = 'bold 9px monospace';
+    ctx.fillText(`${lastV} mmHg`, lastX - 32, lastY - 8);
+
+    // X axis time labels
+    const xLabels = ['2:00', '2:11', '2:14', '2:26', '2:47', '2:55'];
+    const xRatios = [0, 0.18, 0.26, 0.46, 0.70, 1.0];
+    ctx.fillStyle = '#374151';
+    ctx.font = '8px monospace';
+    ctx.textAlign = 'center';
+    xLabels.forEach((lbl, i) => {
+      ctx.fillText(lbl, P.l + xRatios[i] * gW, H - 4);
+    });
+    ctx.textAlign = 'left';
+  },
+
+  rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x + r, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  },
+
+  startAnim() {
+    this.animRunning = true;
+    const loop = () => {
+      if (!this.animRunning) return;
+      this.animT += 0.04;
+      this.drawDevice();
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  },
+
+  startAutoPlay() {
+    const section = document.getElementById('demo-section');
+    if (!section || !('IntersectionObserver' in window)) return;
+
+    let interval = null;
+    const obs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        if (!interval) {
+          interval = setInterval(() => {
+            this.currentBeat = (this.currentBeat + 1) % this.beats.length;
+            this.update();
+            this.buildTimeline();
+          }, 3000);
+        }
+      } else {
+        if (interval) {
+          clearInterval(interval);
+          interval = null;
+        }
+      }
+    }, { threshold: 0.3 });
+    obs.observe(section);
+  },
+
+  init() {
+    this.switchScenario(this.currentScenario);
+    this.startAnim();
+    this.startAutoPlay();
+  }
+};
+
+window.PW_DEMO = PW_DEMO;
+if (document.readyState === 'complete' || document.readyState === 'interactive') {
+  PW_DEMO.init();
 }
-
-let animT = 0;
-function animateDemo() { requestAnimationFrame(animateDemo); animT += 0.05; updateDeviceCanvas(BEATS[selectedBeat], animT); }
 
 // --- REVEAL ANIMATIONS ---
 function initRevealAnimations() {

@@ -18,7 +18,7 @@ This document records the foundational biomedical literature, epidemiological st
    - **Key Finding**: COPD was responsible for 3.3 million deaths globally in 2019. India is projected to bear the 3rd-highest cumulative economic burden from COPD globally between 2020 and 2050 due to lost productivity and catastrophic healthcare spending.
 
 4. **Clinical Transcutaneous CO₂ Monitor Economics**:  
-   - Clinical grade stationary transcutaneous monitors (e.g., Radiometer TCM5, Sentec Digital Monitoring System) cost in excess of **USD 10,000 to 14,000 (~₹8,00,000 to ₹11,50,000 INR)** (*[TODO: add source - commercial distributor price schedule]*), rendering them unavailable for continuous home care or primary healthcare centers in low-resource settings.
+   - Clinical transcutaneous CO2 monitors cost in the order of USD 10,000+ (about Rs 8 lakh+), as cited in the project research paper (Garg A.), rendering them unavailable for continuous home care or primary healthcare centers in low-resource settings.
 
 ---
 
