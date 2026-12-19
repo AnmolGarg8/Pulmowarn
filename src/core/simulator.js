@@ -210,6 +210,15 @@ export function simulateScenario(scenario, options = {}) {
     ? `In our simulated scenario, the first alert comes ${computedLeadTimeMinutes} minutes before a CO2-only device would alert.`
     : NO_CO2_LEAD_TIME_TEXT;
 
+  let insightText;
+  if (hasLeadTime) {
+    insightText = `In this simulated scenario, the first alert (Layer 0 AMBER at ${amberBeat.time}) comes ${computedLeadTimeMinutes} minutes before a CO2-only device would alert (${co2OnlyBeat.time}).`;
+  } else if (amberBeat) {
+    insightText = `In this simulated scenario, the airway was cleared after the AMBER alert at ${amberBeat.time}, so CO2 never rose and a CO2-only device would never have alerted.`;
+  } else {
+    insightText = 'Stable night in this simulated scenario: no alerts.';
+  }
+
   return {
     id: scenario.id,
     title: scenario.title,
@@ -217,6 +226,7 @@ export function simulateScenario(scenario, options = {}) {
     leadTimeMinutes: computedLeadTimeMinutes,
     computedLeadTimeMinutes,
     leadTimeDisplay,
+    insightText,
     amberTime: amberBeat ? amberBeat.time : null,
     co2AlertTime: co2OnlyBeat ? co2OnlyBeat.time : null,
     hasLeadTime,

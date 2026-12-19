@@ -124,4 +124,24 @@ describe('PulmoWarn Clinical Scenarios Integration Suite', () => {
     expect(sim.finalState).toBe(CONFIG.ALERTS.STATES.RED);
     expect(sim.finalEmergencyDispatched).toBe(true);
   });
+
+  it('6. renders exact scenario-aware Key Insight strings from simulator output', () => {
+    const stableSim = simulateScenario(SCENARIOS.find(s => s.id === 'stable'));
+    expect(stableSim.insightText).toBe('Stable night in this simulated scenario: no alerts.');
+
+    const clearedSim = simulateScenario(SCENARIOS.find(s => s.id === 'sputum_cleared'));
+    expect(clearedSim.insightText).toBe(
+      `In this simulated scenario, the airway was cleared after the AMBER alert at ${clearedSim.amberTime}, so CO2 never rose and a CO2-only device would never have alerted.`
+    );
+
+    const orangeSim = simulateScenario(SCENARIOS.find(s => s.id === 'sputum_co2_orange'));
+    expect(orangeSim.insightText).toBe(
+      `In this simulated scenario, the first alert (Layer 0 AMBER at ${orangeSim.amberTime}) comes ${orangeSim.computedLeadTimeMinutes} minutes before a CO2-only device would alert (${orangeSim.co2AlertTime}).`
+    );
+
+    const redSim = simulateScenario(SCENARIOS.find(s => s.id === 'critical_red'));
+    expect(redSim.insightText).toBe(
+      `In this simulated scenario, the first alert (Layer 0 AMBER at ${redSim.amberTime}) comes ${redSim.computedLeadTimeMinutes} minutes before a CO2-only device would alert (${redSim.co2AlertTime}).`
+    );
+  });
 });

@@ -31,9 +31,9 @@ export const TRANSLATIONS = {
     // Stat Strip
     statLeadLabel: 'Simulated Lead Time',
     statLeadSub: 'before CO₂-only alarm',
-    statOutcomeVal: '0',
+    statOutcomeVal: 'No hospital visit',
     statOutcomeLabel: 'Hospital Visits',
-    statOutcomeSub: 'No hospital visit in this simulated scenario',
+    statOutcomeSub: 'in this simulated scenario',
 
     // Section Headings
     problemHeading: 'A silent chain of deterioration.',
@@ -132,9 +132,9 @@ export const TRANSLATIONS = {
     // Stat Strip
     statLeadLabel: 'सिम्युलेटेड अग्रिम समय',
     statLeadSub: 'CO₂ मॉनिटर की चेतावनी से पहले',
-    statOutcomeVal: '0',
+    statOutcomeVal: 'कोई अस्पताल भर्ती नहीं',
     statOutcomeLabel: 'अस्पताल भर्ती',
-    statOutcomeSub: 'इस सिम्युलेटेड परिदृश्य में कोई अस्पताल भर्ती नहीं',
+    statOutcomeSub: 'इस सिम्युलेटेड परिदृश्य में',
 
     // Section Headings
     problemHeading: 'गिरावट की एक खामोश श्रृंखला।',

@@ -769,13 +769,14 @@ export const PW_DEMO = {
     this.drawGraph();
 
     const insight = document.getElementById('demo-insight-text');
-    if (insight) {
-      const sc = this.scenarios[this.currentScenario];
-      if (sc.hasLeadTime) {
-        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> ${sc.leadTimeDisplay}`;
-      } else {
-        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> n/a: CO₂ never rose in this scenario.`;
-      }
+    const sc = this.scenarios[this.currentScenario];
+    if (insight && sc) {
+      insight.textContent = sc.insightText;
+    }
+
+    const statLeadVal = document.getElementById('demo-stat-lead-val');
+    if (statLeadVal && sc) {
+      statLeadVal.textContent = sc.hasLeadTime ? `${sc.computedLeadTimeMinutes} min` : 'n/a';
     }
   },
 
