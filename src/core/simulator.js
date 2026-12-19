@@ -11,6 +11,18 @@ import { AcousticAnalyzer } from './acoustic.js';
 import { Co2Tracker } from './co2.js';
 import { AlertArbiter } from './alertArbiter.js';
 
+function parseClockMinutes(timeStr) {
+  if (!timeStr || typeof timeStr !== 'string') return null;
+  const m = timeStr.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!m) return null;
+  let hh = Number(m[1]) % 12;
+  const mm = Number(m[2]);
+  if (m[3].toUpperCase() === 'PM') hh += 12;
+  return hh * 60 + mm;
+}
+
+export const NO_CO2_LEAD_TIME_TEXT = 'n/a: CO₂ never rose in this scenario';
+
 export function simulateScenario(scenario, options = {}) {
   const acoustic = new AcousticAnalyzer({ demoMode: true });
   const co2 = new Co2Tracker({ initialBaseline: 42.0, demoMode: true });
@@ -174,32 +186,40 @@ export function simulateScenario(scenario, options = {}) {
   }
 
   const finalBeat = beats[beats.length - 1];
-  const amberBeat = beats.find(b => b.state === CONFIG.ALERTS.STATES.AMBER || b.state === CONFIG.ALERTS.STATES.ORANGE);
-  const co2OnlyBeat = beats.find(b => b.co2Res?.isLayer1Triggered || b.co2Res?.isLayer2Critical);
+  const amberBeat = beats.find(
+    b => b.state === CONFIG.ALERTS.STATES.AMBER || b.state === CONFIG.ALERTS.STATES.ORANGE
+  );
+  const co2OnlyBeat = beats.find(
+    b => b.co2Res?.isLayer1Triggered || b.co2Res?.isLayer2Critical
+  );
 
-  let computedLeadTimeMinutes = 0;
-  if (scenario.hasLeadTime) {
-    // Derived from simulation beats: if both AMBER and CO2-only alert occur in this trajectory,
-    // use their elapsed simulated window; otherwise use the scenario's reference delta vs CO2 surge.
-    if (amberBeat && co2OnlyBeat) {
-      const amberIdx = beats.indexOf(amberBeat);
-      const co2Idx = beats.indexOf(co2OnlyBeat);
-      const elapsed = beats.slice(amberIdx + 1, co2Idx + 1).reduce((sum, b) => sum + (b.deltaTimeMinutes ?? 0), 0);
-      computedLeadTimeMinutes = Math.max(elapsed, scenario.leadTimeMinutes ?? 0);
-    } else {
-      computedLeadTimeMinutes = scenario.leadTimeMinutes ?? 0;
+  // Lead time is computed purely from beat timestamps:
+  // minutes from the first AMBER/ORANGE beat to the first beat where a CO2-only device would alert.
+  // If either beat does not exist, return null.
+  let computedLeadTimeMinutes = null;
+  if (amberBeat && co2OnlyBeat) {
+    const amberMin = parseClockMinutes(amberBeat.time);
+    const co2Min = parseClockMinutes(co2OnlyBeat.time);
+    if (amberMin !== null && co2Min !== null) {
+      computedLeadTimeMinutes = Math.max(0, co2Min - amberMin);
     }
   }
+
+  const hasLeadTime = computedLeadTimeMinutes !== null;
+  const leadTimeDisplay = hasLeadTime
+    ? `In our simulated scenario, the first alert comes ${computedLeadTimeMinutes} minutes before a CO2-only device would alert.`
+    : NO_CO2_LEAD_TIME_TEXT;
 
   return {
     id: scenario.id,
     title: scenario.title,
     subtitle: scenario.subtitle,
-    leadTimeMinutes: scenario.leadTimeMinutes,
+    leadTimeMinutes: computedLeadTimeMinutes,
     computedLeadTimeMinutes,
+    leadTimeDisplay,
     amberTime: amberBeat ? amberBeat.time : null,
     co2AlertTime: co2OnlyBeat ? co2OnlyBeat.time : null,
-    hasLeadTime: scenario.hasLeadTime,
+    hasLeadTime,
     beats,
     finalState: finalBeat.state,
     finalEmergencyDispatched: finalBeat.isEmergencyDispatched

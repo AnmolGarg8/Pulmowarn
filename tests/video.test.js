@@ -29,10 +29,12 @@ describe('PulmoWarn Concept Animation Timeline', () => {
 
   it('3. lead-time and thresholds come strictly from src/core/simulator.js and src/core/config.js', () => {
     const facts = getSimulationFacts();
-    const sc = SCENARIOS.find(s => s.id === 'sputum_cleared');
+    const sc = SCENARIOS.find(s => s.id === 'critical_red');
     const sim = simulateScenario(sc);
 
-    expect(facts.leadTimeMinutes).toBe(sim.computedLeadTimeMinutes || sim.leadTimeMinutes);
+    expect(facts.leadTimeMinutes).toBe(sim.computedLeadTimeMinutes);
+    expect(facts.amberTime).toBe(sim.amberTime);
+    expect(facts.co2OnlyTime).toBe(sim.co2AlertTime);
     expect(facts.ratioThreshold).toBe(CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD);
     expect(facts.layer1Pct).toBe(CONFIG.CO2.LAYER_1_THRESHOLD_PCT);
     expect(facts.layer2Pct).toBe(CONFIG.CO2.LAYER_2_THRESHOLD_PCT);

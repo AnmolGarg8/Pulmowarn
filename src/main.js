@@ -64,18 +64,24 @@ function initDynamicConfigAndSimValues() {
     el.textContent = `${CONFIG.CO2.LAYER_2_THRESHOLD_PCT}%`;
   });
 
-  // Compute simulated lead time strictly from src/core/simulator.js
-  const leadScenario = SCENARIOS.find(s => s.id === 'sputum_cleared') || SCENARIOS[1];
+  // Compute simulated lead time strictly from src/core/simulator.js (Default A: beat timestamps only)
+  const leadScenario = SCENARIOS.find(s => s.id === 'critical_red') || SCENARIOS[3];
   const sim = simulateScenario(leadScenario);
-  const leadMinutes = sim.computedLeadTimeMinutes || sim.leadTimeMinutes;
+  const leadMinutes = sim.computedLeadTimeMinutes;
 
   document.querySelectorAll('[data-sim-lead-time]').forEach(el => {
-    el.textContent = `${leadMinutes}`;
+    el.textContent = leadMinutes !== null ? `${leadMinutes}` : 'n/a';
   });
   const heroSub = document.getElementById('hero-sim-lead-sub');
   if (heroSub) {
-    heroSub.textContent = `In our simulated overnight scenario: ${leadMinutes} minutes earlier.`;
+    heroSub.textContent = sim.leadTimeDisplay;
   }
+
+  // Real Vitest test count injected at build time via vite.config.js define.__TEST_COUNT__
+  const testCount = typeof __TEST_COUNT__ !== 'undefined' ? __TEST_COUNT__ : 0;
+  document.querySelectorAll('[data-test-count]').forEach(el => {
+    el.textContent = String(testCount);
+  });
 }
 
 // Lazy-init the live microphone panel only when scrolled near or clicked
@@ -140,29 +146,19 @@ function initPitchModeRoute() {
 }
 
 // Gracefully show bench photos only if files exist; otherwise show styled placeholder card
+// (uses data-bench-src so browsers never emit 404 console errors when photos are not yet added)
 function initBenchPhotoFallbacks() {
   document.querySelectorAll('.bench-photo-img').forEach(img => {
     const card = img.closest('.bench-photo-slot');
     const placeholder = card ? card.querySelector('.bench-photo-placeholder') : null;
-    img.addEventListener('load', () => {
-      if (img.naturalWidth > 0) {
-        img.style.display = 'block';
-        if (placeholder) placeholder.style.display = 'none';
-      }
-    });
-    img.addEventListener('error', () => {
+    const candidate = img.getAttribute('data-bench-src');
+    if (!candidate) {
       img.style.display = 'none';
       if (placeholder) placeholder.style.display = 'flex';
-    });
-    if (img.complete) {
-      if (img.naturalWidth > 0) {
-        img.style.display = 'block';
-        if (placeholder) placeholder.style.display = 'none';
-      } else {
-        img.style.display = 'none';
-        if (placeholder) placeholder.style.display = 'flex';
-      }
+      return;
     }
+    img.style.display = 'none';
+    if (placeholder) placeholder.style.display = 'flex';
   });
 }
 
@@ -415,6 +411,24 @@ function initNavigation() {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
 
+  // Mobile hamburger toggle
+  const burger = document.getElementById('nav-hamburger-btn');
+  const navLinks = document.getElementById('nav-links');
+  if (burger && navLinks) {
+    burger.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('nav-open');
+      burger.setAttribute('aria-expanded', String(open));
+      burger.textContent = open ? '✕' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(a => {
+      a.addEventListener('click', () => {
+        navLinks.classList.remove('nav-open');
+        burger.setAttribute('aria-expanded', 'false');
+        burger.textContent = '☰';
+      });
+    });
+  }
+
   window.addEventListener('scroll', () => {
     if (window.scrollY > 50) nav.classList.add('scrolled');
     else nav.classList.remove('scrolled');
@@ -600,12 +614,11 @@ export const PW_DEMO = {
 
     const leadTimePill = document.getElementById('lead-time-pill');
     if (leadTimePill) {
+      leadTimePill.style.display = 'inline-flex';
       if (sc.hasLeadTime) {
-        const lt = sc.computedLeadTimeMinutes || sc.leadTimeMinutes;
-        leadTimePill.style.display = 'inline-flex';
-        leadTimePill.innerHTML = `<span>⏱️</span> <strong>${lt} MIN (SIMULATED)</strong> <span style="font-size:11px;color:#94A3B8;font-weight:400;">(Earlier than CO₂-only alarm)</span>`;
+        leadTimePill.innerHTML = `<span>⏱️</span> <strong>${sc.computedLeadTimeMinutes} MIN (SIMULATED)</strong> <span style="font-size:11px;color:#94A3B8;font-weight:400;">(${sc.amberTime} → ${sc.co2AlertTime})</span>`;
       } else {
-        leadTimePill.style.display = 'none';
+        leadTimePill.innerHTML = `<span>⏱️</span> <strong>n/a: CO₂ never rose in this scenario</strong>`;
       }
     }
 
@@ -669,22 +682,20 @@ export const PW_DEMO = {
     if (!bar) return;
     const sc = this.scenarios[this.currentScenario];
     if (!sc.hasLeadTime) {
-      bar.innerHTML = `<span style="color:#22C55E;">No alert fired in this baseline night scenario.</span>`;
+      bar.innerHTML = `<span style="color:#94A3B8;">Lead time: <strong style="color:#F59E0B;">n/a: CO₂ never rose in this scenario</strong>${sc.amberTime ? ` (Layer 0 AMBER fired at ${sc.amberTime})` : ''}</span>`;
       return;
     }
-    const lt = sc.computedLeadTimeMinutes || sc.leadTimeMinutes;
-    const amberTxt = sc.amberTime || '2:14 AM';
-    const co2Txt = sc.co2AlertTime || '2:58 AM (est. CO₂-only)';
+    const lt = sc.computedLeadTimeMinutes;
     bar.innerHTML = `
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;margin-bottom:8px;">
-        <span style="color:#F59E0B;"><strong>Layer 0 AMBER:</strong> ${amberTxt}</span>
-        <span style="color:#00C896;font-family:var(--font-mono);font-weight:700;">+${lt} min simulated lead time</span>
-        <span style="color:#EF4444;"><strong>CO₂-only alarm:</strong> ${co2Txt}</span>
+        <span style="color:#F59E0B;"><strong>Layer 0 AMBER:</strong> ${sc.amberTime}</span>
+        <span style="color:#00C896;font-family:var(--font-mono);font-weight:700;">${lt} min before CO₂-only alert</span>
+        <span style="color:#EF4444;"><strong>CO₂-only alarm:</strong> ${sc.co2AlertTime}</span>
       </div>
       <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;display:flex;">
-        <div style="width:22%;background:#22C55E;" title="Normal"></div>
-        <div style="width:56%;background:linear-gradient(90deg,#F59E0B,#00C896);" title="Simulated Lead Time Window"></div>
-        <div style="width:22%;background:#EF4444;" title="CO₂-only late alarm"></div>
+        <div style="width:24%;background:#22C55E;" title="Normal"></div>
+        <div style="width:52%;background:linear-gradient(90deg,#F59E0B,#00C896);" title="Computed Simulated Lead Time Window (${lt} min)"></div>
+        <div style="width:24%;background:#EF4444;" title="CO₂-only alert at ${sc.co2AlertTime}"></div>
       </div>
     `;
   },
@@ -760,15 +771,10 @@ export const PW_DEMO = {
     const insight = document.getElementById('demo-insight-text');
     if (insight) {
       const sc = this.scenarios[this.currentScenario];
-      if (sc.hasLeadTime && this.currentBeat >= 2) {
-        const lt = sc.computedLeadTimeMinutes || sc.leadTimeMinutes;
-        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> `
-          + `In this scenario, Layer 0 fired at ${this.beats[1]?.time || '2:11 AM'} — `
-          + `<strong style="color:#00C896">${lt} minutes</strong> `
-          + `before the CO₂-only escalation threshold (simulated, not clinical data).`;
+      if (sc.hasLeadTime) {
+        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> ${sc.leadTimeDisplay}`;
       } else {
-        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> `
-          + `PulmoWarn evaluates acoustic rhonchi ratio and CO₂ trend continuously using thresholds in src/core/config.js.`;
+        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> n/a: CO₂ never rose in this scenario.`;
       }
     }
   },

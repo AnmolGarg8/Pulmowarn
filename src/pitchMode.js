@@ -3,8 +3,12 @@ import { SCENARIOS } from './scenarios.js';
 import { simulateScenario } from './core/simulator.js';
 
 const simList = SCENARIOS.map(sc => simulateScenario(sc));
-const leadSim = simList.find(s => s.id === 'sputum_cleared') || simList[1];
-const leadTime = leadSim.computedLeadTimeMinutes || leadSim.leadTimeMinutes;
+const leadSim = simList.find(s => s.computedLeadTimeMinutes !== null) || simList[0];
+const leadTime = leadSim.computedLeadTimeMinutes;
+const leadBig = leadTime !== null ? `${leadTime} min` : 'n/a';
+const leadSub = leadTime !== null
+  ? `In our simulated scenario, the first alert comes ${leadTime} minutes before a CO2-only device would alert.`
+  : 'n/a: CO₂ never rose in this scenario';
 const ratioPct = Math.round(CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD * 100);
 const sustainedMin = Math.round((CONFIG.ACOUSTIC.MIN_CONSECUTIVE_FRAMES_SUSTAINED * CONFIG.ACOUSTIC.FRAME_DURATION_SEC) / 60);
 
@@ -12,8 +16,8 @@ const SLIDES = [
   {
     kicker: '01 · HOOK',
     title: 'What if a wearable patch could warn you earlier than a CO₂ monitor?',
-    big: `${leadTime} min`,
-    sub: `Earlier in our simulated overnight scenario (Layer 0 sputum alert before CO₂ rises).`,
+    big: leadBig,
+    sub: leadSub,
     note: 'PulmoWarn · Hack for Social Cause 2027 · Team Error Trackors (HSC|DL|00087, Delhi)'
   },
   {
@@ -91,7 +95,7 @@ function renderSlideBody(slide) {
       <div class="pm-grid-2">
         <div class="pm-card"><h3>Pulse Oximeter</h3><p>Tracks SpO₂ only. Blind to rising CO₂ and sputum pooling.</p><span class="pm-pill pm-red">Late / False Reassurance</span></div>
         <div class="pm-card"><h3>Clinical tcPCO₂ Monitor</h3><p>Accurate, but USD 10,000+ (~₹8 lakh+) &amp; ICU-bound.</p><span class="pm-pill pm-amber">Too Costly for Home</span></div>
-        <div class="pm-card pm-card-accent pm-span-2"><h3>PulmoWarn (Prototype)</h3><p>Combines 100–300 Hz acoustic rhonchi sensing (cause) with CO₂ trending (consequence). Target retail under ₹15,000.</p><span class="pm-pill pm-green">Earliest Warning (${leadTime} min simulated)</span></div>
+        <div class="pm-card pm-card-accent pm-span-2"><h3>PulmoWarn (Prototype)</h3><p>Combines 100–300 Hz acoustic rhonchi sensing (cause) with CO₂ trending (consequence). Target retail under ₹15,000.</p><span class="pm-pill pm-green">Earliest Warning (${leadBig} simulated)</span></div>
       </div>`;
   }
   if (slide.custom === 'ladder') {
@@ -108,7 +112,7 @@ function renderSlideBody(slide) {
     return `
       <div class="pm-grid-3">
         <div class="pm-card"><h3>2:14 AM</h3><p>Layer 0 AMBER fires on sustained rhonchi (CO₂ still near baseline 42.5 mmHg).</p><span class="pm-pill pm-amber">Haptic Prompt</span></div>
-        <div class="pm-card"><h3>+${leadTime} min</h3><p>Simulated lead time gained vs CO₂-only escalation threshold.</p><span class="pm-pill pm-green">Simulated Scenario</span></div>
+        <div class="pm-card"><h3>+${leadBig}</h3><p>${leadSub}</p><span class="pm-pill pm-green">Simulated Scenario</span></div>
         <div class="pm-card"><h3>2:30 AM</h3><p>Airway cleared at home in Scenario 2. No hospital visit in this scenario.</p><span class="pm-pill pm-green">Crisis Averted</span></div>
       </div>`;
   }

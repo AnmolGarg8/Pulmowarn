@@ -7,9 +7,12 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:links": "node scripts/check-links.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
+    "playwright": "^1.66.1",
     "vite": "^8.0.12",
     "vitest": "^5.0.5"
   },

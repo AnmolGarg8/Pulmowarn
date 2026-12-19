@@ -122,6 +122,12 @@ export function updateSafetyNetScene(p) {
 }
 
 export function renderLeadTimeScene(facts) {
+  const headline = facts.leadTimeMinutes !== null
+    ? `${facts.leadTimeMinutes} minutes earlier`
+    : 'n/a: CO₂ never rose in this scenario';
+  const amberLabel = facts.amberTime ? `◉ Sputum Alert (${facts.amberTime})` : '◉ Sputum Alert';
+  const co2Label = facts.co2OnlyTime ? `▲ Late Alarm (${facts.co2OnlyTime})` : '▲ CO₂ never crossed threshold';
+
   return `
     <div class="scene-layer" data-scene="leadTime">
       <div class="scene-pad">
@@ -132,23 +138,23 @@ export function renderLeadTimeScene(facts) {
           <div class="lt-track">
             <div class="lt-label">CO₂ Monitor Only</div>
             <div class="lt-bar">
-              <div class="lt-fill" style="width:82%;background:#334155;"></div>
-              <div class="lt-marker" style="left:82%;background:#EF4444;">▲ Late Alarm</div>
+              <div class="lt-fill" style="width:76%;background:#334155;"></div>
+              <div class="lt-marker" style="left:76%;background:#EF4444;">${co2Label}</div>
             </div>
           </div>
 
           <div class="lt-track">
             <div class="lt-label" style="color:#00C896;">PulmoWarn (Layer 0)</div>
             <div class="lt-bar">
-              <div class="lt-fill" style="width:24%;background:#22C55E;"></div>
-              <div class="lt-marker" style="left:24%;background:#F59E0B;">◉ Sputum Alert</div>
-              <div class="lt-gap" style="left:24%;width:58%;"></div>
+              <div class="lt-fill" style="width:28%;background:#22C55E;"></div>
+              <div class="lt-marker" style="left:28%;background:#F59E0B;">${amberLabel}</div>
+              <div class="lt-gap" style="left:28%;width:48%;"></div>
             </div>
           </div>
 
           <div class="lt-bracket">
-            <div class="lt-big">${facts.leadTimeMinutes} minutes earlier</div>
-            <div class="lt-sub">in our simulated scenario (computed by <code>src/core/simulator.js</code>)</div>
+            <div class="lt-big">${headline}</div>
+            <div class="lt-sub">${facts.leadTimeText}</div>
           </div>
         </div>
       </div>

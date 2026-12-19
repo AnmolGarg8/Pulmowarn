@@ -14,8 +14,6 @@ export const SCENARIOS = [
     descKey: 'scenario1Desc',
     title: 'Baseline Night — Physiological Sleep',
     subtitle: 'CO₂ baseline calibrated at 42 mmHg. Tracheal airflow clean.',
-    leadTimeMinutes: 0,
-    hasLeadTime: false,
     beats: [
       {
         time: '2:00 AM',
@@ -57,9 +55,7 @@ export const SCENARIOS = [
     nameKey: 'scenario2Name',
     descKey: 'scenario2Desc',
     title: 'Sputum Pooling — Layer 0 Early Clearance',
-    subtitle: '44 Minutes of Alert Lead Time gained before CO₂-only device would alarm.',
-    leadTimeMinutes: 44,
-    hasLeadTime: true,
+    subtitle: 'Layer 0 fires on sustained rhonchi; airway cleared before CO₂ rises.',
     beats: [
       {
         time: '2:00 AM',
@@ -124,8 +120,6 @@ export const SCENARIOS = [
     descKey: 'scenario3Desc',
     title: 'Sputum Blockage + Rising CO₂ (Dual Layer Orange)',
     subtitle: 'Patient sleeps through Layer 0; alveolar hypoventilation elevates blood CO₂.',
-    leadTimeMinutes: 20,
-    hasLeadTime: true,
     beats: [
       {
         time: '2:00 AM',
@@ -179,8 +173,6 @@ export const SCENARIOS = [
     descKey: 'scenario4Desc',
     title: 'Severe Decompensation — Layer 2 Emergency Escalation',
     subtitle: 'Critical hypercapnia > 60 mmHg. Continuous siren and 5-minute unacknowledged emergency dispatch.',
-    leadTimeMinutes: 44,
-    hasLeadTime: true,
     beats: [
       {
         time: '2:14 AM',

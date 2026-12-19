@@ -1,6 +1,6 @@
 import { CONFIG } from '../core/config.js';
 import { SCENARIOS } from '../scenarios.js';
-import { simulateScenario } from '../core/simulator.js';
+import { simulateScenario, NO_CO2_LEAD_TIME_TEXT } from '../core/simulator.js';
 
 /**
  * Single source of truth for the PulmoWarn Concept Animation master timeline.
@@ -17,11 +17,18 @@ export function getSimulationFacts() {
     (CONFIG.ACOUSTIC.MIN_CONSECUTIVE_FRAMES_SUSTAINED * CONFIG.ACOUSTIC.FRAME_DURATION_SEC) / 60
   );
 
+  // Use criticalSim (which has both AMBER and CO2-only alert beats) for the parallel timeline comparison.
+  const leadTimeMinutes = criticalSim.computedLeadTimeMinutes;
+  const leadTimeText = leadTimeMinutes !== null
+    ? `In our simulated scenario, the first alert comes ${leadTimeMinutes} minutes before a CO2-only device would alert.`
+    : NO_CO2_LEAD_TIME_TEXT;
+
   return {
-    leadTimeMinutes: leadSim.computedLeadTimeMinutes || leadSim.leadTimeMinutes,
-    leadTimeLabel: `${leadSim.computedLeadTimeMinutes || leadSim.leadTimeMinutes} minutes`,
-    amberTime: leadSim.amberTime || '2:14 AM',
-    co2OnlyTime: criticalSim.co2AlertTime || '2:26 AM',
+    leadTimeMinutes,
+    leadTimeLabel: leadTimeMinutes !== null ? `${leadTimeMinutes} minutes` : 'n/a',
+    leadTimeText,
+    amberTime: criticalSim.amberTime,
+    co2OnlyTime: criticalSim.co2AlertTime,
     leadScenarioSim: leadSim,
     criticalScenarioSim: criticalSim,
     sustainedMinutes,

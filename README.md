@@ -1,6 +1,6 @@
 # 🫁 PulmoWarn — The First Step
 
-> **A dual-sensing wearable prototype detecting airway sputum accumulation and blood CO₂ escalation — warning 44 minutes earlier than a CO₂-only monitor in our simulated overnight scenario.**
+> **A dual-sensing wearable prototype detecting airway sputum accumulation and blood CO₂ escalation — in our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.**
 
 [![CI](https://github.com/AnmolGarg8/Pulmowarn/actions/workflows/ci.yml/badge.svg)](https://github.com/AnmolGarg8/Pulmowarn/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](https://opensource.org/licenses/MIT)
@@ -21,7 +21,7 @@ Experience the real-time simulation and Web Audio API live acoustic spectrum ana
 ---
 
 ## 📌 One-Line Pitch
-PulmoWarn catches respiratory deterioration at the **root cause** (sputum pooling detected via wearable acoustic sensing) rather than waiting for the **fatal consequence** (hypercapnia and CO₂ narcosis), buying patients and caregivers a 44-minute simulated intervention window before a CO₂-only alarm.
+PulmoWarn catches respiratory deterioration at the **root cause** (sputum pooling detected via wearable acoustic sensing) rather than waiting for the **fatal consequence** (hypercapnia and CO₂ narcosis). In our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.
 
 ---
 
@@ -67,7 +67,7 @@ PulmoWarn bridges this gap with an ultra-low-power dual-sensing patch:
 +--------------------------------------------------------------------------------------------------+
 |  [ Interactive Simulation Engine ]                                                               |
 |  - Scenarios: 1. Stable  |  2. Cleared Rhonchi  |  3. Sputum+CO2 (Orange)  |  4. Critical (Red)  |
-|  - Alert Lead Time: 44 Minutes (simulated) before CO2/SpO2 alarm                                 |
+|  - Alert Lead Time: 12 Minutes (computed from simulated scenario timestamps)                     |
 |  - Live Waveform & CO2 Kinetic Canvas  |  Smartphone Notification Simulator                      |
 +--------------------------------------------------------------------------------------------------+
 |  [ Cause vs Consequence Comparison ] | SpO2 (Blind) vs CO2 (Lagging) vs PulmoWarn (Proactive)   |

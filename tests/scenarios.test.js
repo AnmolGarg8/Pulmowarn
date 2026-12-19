@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { CONFIG } from '../src/core/config.js';
 import { SCENARIOS } from '../src/scenarios.js';
-import { simulateScenario } from '../src/core/simulator.js';
+import { simulateScenario, NO_CO2_LEAD_TIME_TEXT } from '../src/core/simulator.js';
 
 describe('PulmoWarn Clinical Scenarios Integration Suite', () => {
 
@@ -21,13 +21,15 @@ describe('PulmoWarn Clinical Scenarios Integration Suite', () => {
     }
   });
 
-  it('2. Scenario 1 (Stable Sleep): should maintain GREEN state and 0 lead time throughout', () => {
+  it('2. Scenario 1 (Stable Sleep): should maintain GREEN state and null lead time throughout', () => {
     const sc = SCENARIOS.find(s => s.id === 'stable');
     expect(sc).toBeDefined();
 
     const sim = simulateScenario(sc);
-    expect(sim.leadTimeMinutes).toBe(0);
+    expect(sim.leadTimeMinutes).toBeNull();
+    expect(sim.computedLeadTimeMinutes).toBeNull();
     expect(sim.hasLeadTime).toBe(false);
+    expect(sim.leadTimeDisplay).toBe(NO_CO2_LEAD_TIME_TEXT);
     expect(sim.finalState).toBe(CONFIG.ALERTS.STATES.GREEN);
     expect(sim.finalEmergencyDispatched).toBe(false);
 
@@ -39,13 +41,16 @@ describe('PulmoWarn Clinical Scenarios Integration Suite', () => {
     }
   });
 
-  it('3. Scenario 2 (Sputum Cleared): should fire AMBER Layer 0 at 2:14 AM with 44m lead time and recover', () => {
+  it('3. Scenario 2 (Sputum Cleared): should fire AMBER Layer 0 at 2:14 AM, return null lead time since CO2 never rose, and recover', () => {
     const sc = SCENARIOS.find(s => s.id === 'sputum_cleared');
     expect(sc).toBeDefined();
 
     const sim = simulateScenario(sc);
-    expect(sim.leadTimeMinutes).toBe(44);
-    expect(sim.hasLeadTime).toBe(true);
+    expect(sim.amberTime).toBe('2:14 AM');
+    expect(sim.co2AlertTime).toBeNull();
+    expect(sim.leadTimeMinutes).toBeNull();
+    expect(sim.hasLeadTime).toBe(false);
+    expect(sim.leadTimeDisplay).toBe(NO_CO2_LEAD_TIME_TEXT);
 
     // Step 0: 2:00 AM - Baseline GREEN
     expect(sim.beats[0].state).toBe(CONFIG.ALERTS.STATES.GREEN);
@@ -68,12 +73,16 @@ describe('PulmoWarn Clinical Scenarios Integration Suite', () => {
     expect(sim.finalEmergencyDispatched).toBe(false);
   });
 
-  it('4. Scenario 3 (Dual Layer Orange): should escalate to ORANGE when CO2 >= 15% with active sputum', () => {
+  it('4. Scenario 3 (Dual Layer Orange): should compute 12 min lead time matching 2:14 AM -> 2:26 AM markers', () => {
     const sc = SCENARIOS.find(s => s.id === 'sputum_co2_orange');
     expect(sc).toBeDefined();
 
     const sim = simulateScenario(sc);
-    expect(sim.leadTimeMinutes).toBe(20);
+    expect(sim.amberTime).toBe('2:14 AM');
+    expect(sim.co2AlertTime).toBe('2:26 AM');
+    expect(sim.leadTimeMinutes).toBe(12);
+    expect(sim.computedLeadTimeMinutes).toBe(12);
+    expect(sim.leadTimeDisplay).toBe('In our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.');
 
     // Beat 1: Layer 0 Amber
     expect(sim.beats[1].state).toBe(CONFIG.ALERTS.STATES.AMBER);
@@ -88,12 +97,15 @@ describe('PulmoWarn Clinical Scenarios Integration Suite', () => {
     expect(sim.finalState).toBe(CONFIG.ALERTS.STATES.GREEN);
   });
 
-  it('5. Scenario 4 (Critical Red): should escalate to RED (CO2 > 30%) and trigger 108 emergency dispatch after 5 min', () => {
+  it('5. Scenario 4 (Critical Red): should compute 12 min lead time matching 2:14 AM -> 2:26 AM markers and trigger 108 dispatch', () => {
     const sc = SCENARIOS.find(s => s.id === 'critical_red');
     expect(sc).toBeDefined();
 
     const sim = simulateScenario(sc);
-    expect(sim.leadTimeMinutes).toBe(44);
+    expect(sim.amberTime).toBe('2:14 AM');
+    expect(sim.co2AlertTime).toBe('2:26 AM');
+    expect(sim.leadTimeMinutes).toBe(12);
+    expect(sim.computedLeadTimeMinutes).toBe(12);
 
     // Beat 0: Layer 0 Amber
     expect(sim.beats[0].state).toBe(CONFIG.ALERTS.STATES.AMBER);

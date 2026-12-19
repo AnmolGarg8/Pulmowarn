@@ -16,11 +16,11 @@
     <link rel="stylesheet" href="./src/style.css">
 
     <!-- SEO -->
-    <meta name="description" content="PulmoWarn — Dual-modal wearable patch monitoring airway sputum and blood CO2 simultaneously. Hack for Social Cause 2027 prototype: warns earlier than a CO2 monitor (44 minutes earlier in our simulated overnight scenario).">
+    <meta name="description" content="PulmoWarn — Dual-modal wearable patch monitoring airway sputum and blood CO2 simultaneously. In our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.">
 
     <!-- Open Graph for sharing -->
     <meta property="og:title" content="PulmoWarn | Dual-Modal Early Respiratory Deterioration Monitor">
-    <meta property="og:description" content="What if a wearable patch could warn you earlier than a CO2 monitor? In our simulated overnight scenario: 44 minutes earlier.">
+    <meta property="og:description" content="In our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://pulmocare-flame.vercel.app">
 
@@ -73,10 +73,10 @@
           <a href="#solution-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navSolution">Solution</a>
           <a href="#live-mic-section" class="nav-link" style="white-space:nowrap;font-size:13px;color:#00C896;" data-i18n="navLiveMic">Live Mic</a>
           <a href="#demo-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navDemo">Demo</a>
-          <a href="#bench-prototype" class="nav-link" style="white-space:nowrap;font-size:13px;">Bench PoC</a>
-          <a href="#business-model" class="nav-link" style="white-space:nowrap;font-size:13px;">Business</a>
+          <a href="#bench-prototype" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navBench">Bench PoC</a>
+          <a href="#business-model" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navBusiness">Business</a>
           <a href="#research-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navRoadmap">Roadmap</a>
-          <a href="#pitch" id="nav-pitch-link" class="nav-link" style="white-space:nowrap;font-size:13px;color:#F59E0B;">Pitch Mode</a>
+          <a href="#pitch" id="nav-pitch-link" class="nav-link" style="white-space:nowrap;font-size:13px;color:#F59E0B;" data-i18n="navPitch">Pitch Mode</a>
         </div>
         
         <!-- Controls & CTA -->
@@ -91,6 +91,7 @@
           <a href="/video" id="nav-cta" style="white-space:nowrap;padding:8px 14px;font-size:13px;" data-i18n="watchDemo">
             Watch Video →
           </a>
+          <button type="button" id="nav-hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
         </div>
         
       </div>
@@ -107,7 +108,7 @@
   position: relative;
   overflow: hidden;
 ">
-  <div style="
+  <div id="hero-inner" style="
     max-width: 1200px;
     margin: 0 auto;
     padding: 0 40px;
@@ -153,7 +154,7 @@
         color: #00C896;
         text-transform: uppercase;
         margin: 0 0 12px;
-      ">Advanced Respiratory Monitoring</p>
+      " data-i18n="heroCategory">Advanced Respiratory Monitoring</p>
       
       <!-- Hero headline — FIXED SIZE -->
       <h1 style="
@@ -166,9 +167,7 @@
         margin: 0 0 16px;
         max-width: 540px;
       ">
-        What if a wearable patch<br/>
-        could warn you earlier<br/>
-        <span style="color:#00C896">than a CO₂ monitor?</span>
+        <span data-i18n="heroTitle">What if a wearable patch could warn you earlier than a CO₂ monitor?</span>
       </h1>
       
       <!-- Tagline -->
@@ -180,13 +179,8 @@
         max-width: 480px;
         margin: 0 0 20px;
       ">
-        <span id="hero-sim-lead-sub" style="display:block;color:#00C896;font-family:JetBrains Mono,monospace;font-size:13px;margin-bottom:10px;">In our simulated overnight scenario: <span data-sim-lead-time>44</span> minutes earlier.</span>
-        PulmoWarn simultaneously monitors airway sputum 
-        accumulation and blood CO₂ — the only home device 
-        that catches the <em style="color:#94A3B8;
-        font-style:normal;font-weight:500">cause</em> 
-        before the <em style="color:#94A3B8;
-        font-style:normal;font-weight:500">consequence</em>.
+        <span id="hero-sim-lead-sub" style="display:block;color:#00C896;font-family:JetBrains Mono,monospace;font-size:13px;margin-bottom:10px;">In our simulated scenario, the first alert comes <span data-sim-lead-time>12</span> minutes before a CO2-only device would alert.</span>
+        <span data-i18n="heroSubline">To our knowledge, no home device detects the cause before the consequence. PulmoWarn monitors airway sputum accumulation and blood CO₂ simultaneously.</span>
       </p>
       
       <!-- CTA buttons -->
@@ -210,7 +204,7 @@
           box-shadow:0 4px 24px rgba(0,200,150,0.30);
         "
         onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 32px rgba(0,200,150,0.45)'"
-        onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 24px rgba(0,200,150,0.30)'">
+        onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 24px rgba(0,200,150,0.30)'" data-i18n="heroCtaDemo">
           ▶ Watch the Demo
         </a>
         
@@ -321,17 +315,17 @@
             font-size:22px;font-weight:800;
             color:#00C896;line-height:1;
             margin-bottom:5px;
-          "><span data-sim-lead-time>44</span>m</div>
+          "><span data-sim-lead-time>12</span>m</div>
           <div style="
             font-family:'Inter',sans-serif;
             font-size:10px;font-weight:600;
             color:#F1F5F9;letter-spacing:0.1em;
             text-transform:uppercase;margin-bottom:2px;
-          ">Alert Lead Time</div>
+          " data-i18n="statLeadLabel">Simulated Lead Time</div>
           <div style="
             font-family:'Inter',sans-serif;
             font-size:10px;color:#475569;
-          ">simulated scenario</div>
+          " data-i18n="statLeadSub">before CO₂-only alarm</div>
         </div>
       </div>
     </div>
@@ -803,7 +797,7 @@
           background:rgba(245,158,11,0.08);
           border:1px solid rgba(245,158,11,0.18);
           border-radius:5px;
-        ">44 min before crisis</span>
+        "><span data-sim-lead-time>12</span> min before CO₂-only alert (simulated)</span>
       </div>
       
       <!-- Arrow 2 -->
@@ -855,7 +849,7 @@
           background:rgba(34,197,94,0.08);
           border:1px solid rgba(34,197,94,0.18);
           border-radius:5px;
-        ">$0 if Layer 0 acted upon</span>
+        ">No hospital visit in this simulated scenario</span>
       </div>
       
     </div>
@@ -1209,7 +1203,7 @@
                     font-family:'Syne',sans-serif;
                     font-size:24px;font-weight:800;
                     color:#00C896;margin-bottom:4px;
-                  "><span data-sim-lead-time>44</span> min</div>
+                  "><span data-sim-lead-time>12</span> min</div>
                   <div style="
                     font-family:'Inter',sans-serif;
                     font-size:12px;color:#64748B;
@@ -1220,11 +1214,11 @@
                     font-family:'Syne',sans-serif;
                     font-size:24px;font-weight:800;
                     color:#22C55E;margin-bottom:4px;
-                  ">$0</div>
+                  "><span data-i18n="statOutcomeVal">0</span></div>
                   <div style="
                     font-family:'Inter',sans-serif;
                     font-size:12px;color:#64748B;
-                  ">If Layer 0 acted upon</div>
+                  " data-i18n="statOutcomeSub">No hospital visit in this simulated scenario</div>
                 </div>
                 <div style="text-align:center">
                   <div style="
@@ -1256,7 +1250,7 @@
               <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
                 <div>
                   <span class="label" style="margin:0 0 4px;" data-i18n="scenariosTitle">CLINICAL SIMULATION SCENARIOS</span>
-                  <div id="scenario-desc-pill" style="font-size:13px;color:#94A3B8;">
+                  <div id="scenario-desc-pill" data-i18n="scenario2Desc" style="font-size:13px;color:#94A3B8;">
                     Trajectory 2: Mucus accumulates at 2:11 AM. Layer 0 fires at 2:14 AM. Airway cleared, crisis prevented.
                   </div>
                 </div>
@@ -1269,7 +1263,7 @@
                   font-size:12px;font-weight:700;
                   box-shadow:0 0 20px rgba(0,200,150,0.15);
                 ">
-                  <span>⏱️</span> <strong data-i18n="alertLeadTimeBadge"><span data-sim-lead-time>44</span> MIN (SIMULATED)</strong>
+                  <span>⏱️</span> <strong data-i18n="alertLeadTimeBadge">SIMULATED LEAD TIME</strong>
                   <span style="font-size:11px;color:#94A3B8;font-weight:400;">(Earlier than CO₂ / SpO₂)</span>
                 </div>
               </div>
@@ -1527,7 +1521,7 @@
                       Key insight:
                     </span>
                     PulmoWarn detected the problem at 2:11 AM —
-                    <strong style="color:#00C896"><span data-sim-lead-time>44</span> minutes (simulated)</strong>
+                    <strong style="color:#00C896"><span data-sim-lead-time>12</span> minutes (simulated)</strong>
                     before the critical threshold was reached.
                   </p>
                 </div>
@@ -1636,8 +1630,8 @@
         <section id="bench-prototype" style="padding:96px 0;background:#07101E;border-top:1px solid rgba(255,255,255,0.06);">
           <div class="container">
             <span class="label">HARDWARE PROOF OF CONCEPT</span>
-            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:10px;">Bench proof of concept — in progress</h2>
-            <p class="text-secondary" style="max-width:720px;margin-bottom:28px;">Target breadboard wiring linking an ESP32-S3 controller, INMP441 I2S microphone, OLED display, WS2812B 8-LED alert ladder, buzzer, and an optional SCD41 CO₂ sensor. Firmware folder: <a href="firmware/PulmoWarn_ESP32/README.md" style="color:#00C896;"><code>firmware/PulmoWarn_ESP32/PulmoWarn_ESP32.ino</code></a>.</p>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:10px;" data-i18n="benchHeading">Bench proof of concept — in progress</h2>
+            <p class="text-secondary" style="max-width:720px;margin-bottom:28px;">Target breadboard wiring linking an ESP32-S3 controller, INMP441 I2S microphone, OLED display, WS2812B 8-LED alert ladder, buzzer, and an optional SCD41 CO₂ sensor. Firmware folder: <a href="https://github.com/AnmolGarg8/Pulmowarn/tree/main/firmware/PulmoWarn_ESP32" target="_blank" rel="noopener noreferrer" style="color:#00C896;"><code>firmware/PulmoWarn_ESP32/PulmoWarn_ESP32.ino</code></a>.</p>
 
             <div style="background:#050C18;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;margin-bottom:28px;overflow-x:auto;">
               <svg viewBox="0 0 860 260" width="100%" role="img" aria-label="Bench prototype wiring block diagram showing ESP32-S3 connected to INMP441 microphone, OLED display, WS2812B 8-LED ladder, buzzer, and optional SCD41 CO2 sensor" style="max-width:860px;display:block;margin:0 auto;">
@@ -1704,11 +1698,11 @@
 
             <div class="bench-photo-grid">
               <div class="bench-photo-slot">
-                <img src="assets/bench-photo-1.jpg" alt="PulmoWarn ESP32-S3 breadboard prototype photo 1" class="bench-photo-img">
+                <img data-bench-src="assets/bench-photo-1.jpg" alt="PulmoWarn ESP32-S3 breadboard prototype photo 1" class="bench-photo-img">
                 <div class="bench-photo-placeholder"><span>📷</span><strong>Photo coming</strong><span>Add assets/bench-photo-1.jpg</span></div>
               </div>
               <div class="bench-photo-slot">
-                <img src="assets/bench-photo-2.jpg" alt="PulmoWarn ESP32-S3 breadboard prototype photo 2" class="bench-photo-img">
+                <img data-bench-src="assets/bench-photo-2.jpg" alt="PulmoWarn ESP32-S3 breadboard prototype photo 2" class="bench-photo-img">
                 <div class="bench-photo-placeholder"><span>📷</span><strong>Photo coming</strong><span>Add assets/bench-photo-2.jpg</span></div>
               </div>
             </div>
@@ -1778,13 +1772,13 @@
                 </div>
                 <h3 style="font-family:'Syne',sans-serif;font-size:20px;color:#F1F5F9;margin-bottom:8px;">PulmoWarn Dual-Layer Patch</h3>
                 <div style="font-family:var(--font-mono);font-size:13px;color:#00C896;margin-bottom:16px;">
-                  Alert Lead Time: +44 min earlier (simulated, Layer 0)
+                  Alert Lead Time: +<span data-sim-lead-time>12</span> min earlier (simulated, Layer 0)
                 </div>
                 <p style="font-size:14px;color:#94A3B8;line-height:1.75;margin-bottom:20px;">
                   Acoustic MEMS sensing detects the physical cause (rhonchi from bronchial sputum pooling) at Minute 0. Layer 0 haptic alert prompts simple upright posture and huff coughing. In this simulated scenario, blood CO₂ stays near baseline with no hospital visit.
                 </p>
                 <div style="padding:12px 16px;background:rgba(0,200,150,0.1);border-radius:8px;font-size:12px;color:#00C896;font-weight:600;">
-                  ✅ Early Interception (simulated): 44-minute lead time in our overnight model.
+                  ✅ Early Interception (simulated): <span data-sim-lead-time>12</span>-minute lead time before CO₂-only alert in our scenario.
                 </div>
               </div>
             </div>
@@ -1794,7 +1788,7 @@
         <section id="cvc-chart-section" style="padding:64px 0;background:#060D1C;">
           <div style="max-width:1000px;margin:0 auto;padding:0 24px;">
             <span class="label">ANIMATED SIMULATION CHART (SYNTHETIC / FOR DEMO)</span>
-            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,32px);color:#F1F5F9;margin-bottom:8px;">Cause vs Consequence: Signal Timing</h2>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,32px);color:#F1F5F9;margin-bottom:8px;" data-i18n="cvcChartHeading">Cause vs Consequence: Signal Timing</h2>
             <p style="font-size:14px;color:#94A3B8;margin-bottom:18px;">In our simulated critical scenario, rhonchi ratio rises first, CO₂ rises later, and SpO₂ stays flat early.</p>
             <div style="border:1px solid rgba(255,255,255,0.1);border-radius:14px;overflow:hidden;background:#050C18;">
               <canvas id="cvc-mini-chart" width="920" height="260" role="img" aria-label="Animated chart showing rhonchi score rising before CO2 while SpO2 stays flat early" style="width:100%;height:auto;display:block;"></canvas>
@@ -2399,7 +2393,7 @@
       <td class="ftd" style="border-radius:0 0 0 10px">Earliest Intervention Window</td>
       <td class="ntd">✗ (Late/Deadly)</td>
       <td class="ntd">✗ (lags in sim)</td>
-      <td class="pctd" style="border-radius:0 0 10px 0">✓ +<span data-sim-lead-time>44</span>m (sim)</td>
+      <td class="pctd" style="border-radius:0 0 10px 0">✓ +<span data-sim-lead-time>12</span>m (sim)</td>
     </tr>
   </tbody>
 </table>
@@ -2452,7 +2446,7 @@ tr:hover .pctd {
                   </p>
                   <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
                     <div class="glass-card" style="padding:20px;border-left:4px solid #00C896;">
-                      <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#00C896;margin-bottom:4px;"><span data-sim-lead-time>44</span> Min</div>
+                      <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#00C896;margin-bottom:4px;"><span data-sim-lead-time>12</span> Min</div>
                       <div style="font-size:12px;font-weight:700;color:#F1F5F9;text-transform:uppercase;margin-bottom:4px;">Alert Lead Time (Simulated)</div>
                       <div style="font-size:12px;color:#94A3B8;">From our overnight simulation; to be measured in pilot.</div>
                     </div>
@@ -2574,7 +2568,7 @@ tr:hover .pctd {
         <section id="business-model" style="padding:96px 0;background:#050D1A;border-top:1px solid rgba(255,255,255,0.06);">
           <div class="container">
             <span class="label">BUSINESS MODEL CANVAS</span>
-            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:8px;">How PulmoWarn reaches patients</h2>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:8px;" data-i18n="businessHeading">How PulmoWarn reaches patients</h2>
             <p class="text-secondary" style="margin-bottom:28px;">Hypotheses to validate in the pilot. No prices stated.</p>
 
             <div class="bmc-grid">
@@ -2595,7 +2589,7 @@ tr:hover .pctd {
         <section id="sroi-section" style="padding:96px 0;background:#07101E;border-top:1px solid rgba(255,255,255,0.06);">
           <div class="container">
             <span class="label">SOCIAL RETURN ON INVESTMENT (ILLUSTRATIVE)</span>
-            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:10px;">Transparent value calculation</h2>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:10px;" data-i18n="sroiHeading">Transparent value calculation</h2>
             <p class="text-secondary" style="margin-bottom:24px;">Illustrative — assumptions shown, to be validated by the pilot. Reuses the Impact Estimator cohort above.</p>
 
             <div class="sroi-flow" aria-label="SROI calculation flow">
@@ -2637,7 +2631,7 @@ tr:hover .pctd {
         <section id="startup-path" style="padding:72px 0;background:#050D1A;border-top:1px solid rgba(255,255,255,0.06);">
           <div class="container">
             <span class="label">STARTUP PATH</span>
-            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,34px);color:#F1F5F9;margin-bottom:22px;">Next milestones &amp; ecosystems to explore</h2>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,34px);color:#F1F5F9;margin-bottom:22px;" data-i18n="startupHeading">Next milestones &amp; ecosystems to explore</h2>
             <div class="startup-strip">
               <div class="startup-node"><strong>1. Bench PoC</strong><span>Current</span></div>
               <div class="startup-node"><strong>2. ICBHI Evaluation</strong><span>Planned</span></div>
@@ -2777,7 +2771,7 @@ tr:hover .pctd {
                 </h3>
                 <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94A3B8;">
                   <li style="color:#00C896;">✓ Dual-sensor concept & architecture</li>
-                  <li style="color:#00C896;">✓ Deterministic DSP core & 24 Vitest cases</li>
+                  <li style="color:#00C896;">✓ Deterministic DSP core &amp; <span data-test-count>34</span> Vitest tests</li>
                   <li style="color:#00C896;">✓ Web Audio API live microphone prototype</li>
                   <li style="color:#00C896;">✓ Interactive simulation & bilingual engine</li>
                 </ul>
@@ -2821,7 +2815,7 @@ tr:hover .pctd {
                   <li>• Tertiary hospital pulmonary ethics approval</li>
                   <li>• ABG & polysomnography concordance</li>
                   <li>• Target ≥88% sens. / ≥92% spec.</li>
-                  <li>• Real-world lead-time validation (44m in simulation)</li>
+                  <li>• Real-world lead-time validation (<span data-sim-lead-time>12</span>m in simulation)</li>
                 </ul>
               </div>
 
@@ -2890,7 +2884,7 @@ tr:hover .pctd {
         font-size:clamp(26px,3.5vw,42px);
         font-weight:800;color:#F1F5F9;
         letter-spacing:-0.03em;
-      ">Questions we always get</h2>
+      " data-i18n="faqHeading">Questions we always get</h2>
     </div>
     
     <div style="display:flex;flex-direction:column;gap:10px">
@@ -3102,7 +3096,7 @@ tr:hover .pctd {
           color:#94A3B8;
           line-height:1.6;
         ">
-          <strong style="color:#EF4444;">⚠️ MEDICAL DISCLAIMER:</strong> This application is a working engineering prototype and biomedical simulation created for the <strong>Hack for Social Cause 2027</strong> (Ministry of Youth Affairs & Sports, Govt. of India + IIT Bombay). It is <strong>NOT</strong> a certified medical device and is not intended for clinical diagnosis, treatment, or real patient care. All included sample datasets are labeled <em>SYNTHETIC / FOR DEMO</em>.
+          <span data-i18n="footerDisclaimer">⚠️ MEDICAL DISCLAIMER: This application is a working engineering prototype and biomedical simulation created for the Hack for Social Cause 2027 (Ministry of Youth Affairs &amp; Sports, Govt. of India + IIT Bombay). It is NOT a certified medical device and is not intended for clinical diagnosis, treatment, or real patient care. All included sample datasets are labeled SYNTHETIC / FOR DEMO.</span>
         </div>
       </div>
     </footer>
