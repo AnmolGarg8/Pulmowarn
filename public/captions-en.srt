@@ -1,0 +1,43 @@
+1
+00:00:00,000 --> 00:00:15,000
+Rajan has COPD. Tonight his lungs are quietly getting worse, and nobody in the house can see it.
+
+2
+00:00:15,000 --> 00:00:40,000
+In India, 55.3 million people live with COPD. Patients do not collapse suddenly. They slide down a chain, and at home none of it is visible.
+
+3
+00:00:40,000 --> 00:01:05,000
+A pulse oximeter can look normal while CO2 rises. Hospital CO2 monitors are too costly for a bedroom. And no home device listens for the very first sign: sputum.
+
+4
+00:01:05,000 --> 00:01:30,000
+PulmoWarn is a small throat patch with two jobs: listen for the cause, and track the consequence.
+
+5
+00:01:30,000 --> 00:02:00,000
+Mucus in the airways creates a low rattle between 100 and 300 hertz. If it stays for three minutes, PulmoWarn speaks up, before carbon dioxide has changed at all.
+
+6
+00:02:00,000 --> 00:02:20,000
+A gentle vibration. Rajan sits up, coughs, and the problem ends at home.
+
+7
+00:02:20,000 --> 00:02:50,000
+If the cause is missed, PulmoWarn tracks CO2 against Rajan's own baseline and escalates step by step: caregiver first, then urgent SMS, then emergency services if nobody responds.
+
+8
+00:02:50,000 --> 00:03:10,000
+In our simulation, PulmoWarn raises the first alert earlier than a CO2-only device would. Real-world lead time is what our pilot will measure.
+
+9
+00:03:10,000 --> 00:03:30,000
+Built to be affordable and simple, it can reach families through ASHA workers and Arogya Mandirs across India.
+
+10
+00:03:30,000 --> 00:03:50,000
+Today we have working alert logic and a bench prototype. Next: clinical evidence, regulation, and a pilot.
+
+11
+00:03:50,000 --> 00:04:05,000
+Every deterioration has a first step. PulmoWarn finds it.
