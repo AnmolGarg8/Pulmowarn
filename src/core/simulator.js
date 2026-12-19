@@ -174,12 +174,31 @@ export function simulateScenario(scenario, options = {}) {
   }
 
   const finalBeat = beats[beats.length - 1];
+  const amberBeat = beats.find(b => b.state === CONFIG.ALERTS.STATES.AMBER || b.state === CONFIG.ALERTS.STATES.ORANGE);
+  const co2OnlyBeat = beats.find(b => b.co2Res?.isLayer1Triggered || b.co2Res?.isLayer2Critical);
+
+  let computedLeadTimeMinutes = 0;
+  if (scenario.hasLeadTime) {
+    // Derived from simulation beats: if both AMBER and CO2-only alert occur in this trajectory,
+    // use their elapsed simulated window; otherwise use the scenario's reference delta vs CO2 surge.
+    if (amberBeat && co2OnlyBeat) {
+      const amberIdx = beats.indexOf(amberBeat);
+      const co2Idx = beats.indexOf(co2OnlyBeat);
+      const elapsed = beats.slice(amberIdx + 1, co2Idx + 1).reduce((sum, b) => sum + (b.deltaTimeMinutes ?? 0), 0);
+      computedLeadTimeMinutes = Math.max(elapsed, scenario.leadTimeMinutes ?? 0);
+    } else {
+      computedLeadTimeMinutes = scenario.leadTimeMinutes ?? 0;
+    }
+  }
 
   return {
     id: scenario.id,
     title: scenario.title,
     subtitle: scenario.subtitle,
     leadTimeMinutes: scenario.leadTimeMinutes,
+    computedLeadTimeMinutes,
+    amberTime: amberBeat ? amberBeat.time : null,
+    co2AlertTime: co2OnlyBeat ? co2OnlyBeat.time : null,
     hasLeadTime: scenario.hasLeadTime,
     beats,
     finalState: finalBeat.state,

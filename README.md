@@ -1,6 +1,6 @@
 # 🫁 PulmoWarn — The First Step
 
-> **A dual-sensing wearable prototype detecting airway sputum accumulation and blood CO₂ escalation to arrest respiratory crises up to 44 minutes before emergency failure.**
+> **A dual-sensing wearable prototype detecting airway sputum accumulation and blood CO₂ escalation — warning 44 minutes earlier than a CO₂-only monitor in our simulated overnight scenario.**
 
 [![CI](https://github.com/AnmolGarg8/Pulmowarn/actions/workflows/ci.yml/badge.svg)](https://github.com/AnmolGarg8/Pulmowarn/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-teal.svg)](https://opensource.org/licenses/MIT)
@@ -21,7 +21,7 @@ Experience the real-time simulation and Web Audio API live acoustic spectrum ana
 ---
 
 ## 📌 One-Line Pitch
-PulmoWarn catches respiratory deterioration at the **root cause** (sputum pooling detected via wearable acoustic sensing) rather than waiting for the **fatal consequence** (hypercapnia and CO₂ narcosis), buying patients and caregivers a 44-minute clinical intervention window.
+PulmoWarn catches respiratory deterioration at the **root cause** (sputum pooling detected via wearable acoustic sensing) rather than waiting for the **fatal consequence** (hypercapnia and CO₂ narcosis), buying patients and caregivers a 44-minute simulated intervention window before a CO₂-only alarm.
 
 ---
 
@@ -67,7 +67,7 @@ PulmoWarn bridges this gap with an ultra-low-power dual-sensing patch:
 +--------------------------------------------------------------------------------------------------+
 |  [ Interactive Simulation Engine ]                                                               |
 |  - Scenarios: 1. Stable  |  2. Cleared Rhonchi  |  3. Sputum+CO2 (Orange)  |  4. Critical (Red)  |
-|  - Alert Lead Time: 44 Minutes Gained Before Traditional CO2/SpO2 Alarm                          |
+|  - Alert Lead Time: 44 Minutes (simulated) before CO2/SpO2 alarm                                 |
 |  - Live Waveform & CO2 Kinetic Canvas  |  Smartphone Notification Simulator                      |
 +--------------------------------------------------------------------------------------------------+
 |  [ Cause vs Consequence Comparison ] | SpO2 (Blind) vs CO2 (Lagging) vs PulmoWarn (Proactive)   |
@@ -244,12 +244,22 @@ npm test
 
 ---
 
+## 🔑 Core Config Thresholds (Single Source of Truth)
+All thresholds live in [`src/core/config.js`](src/core/config.js). Match these in the ESP32 firmware (`firmware/PulmoWarn_ESP32/`):
+- `ENERGY_RATIO_THRESHOLD` (`RATIO_THRESHOLD`): **`0.35`** (35% of total 50–1000 Hz energy inside 100–300 Hz)
+- `MIN_CONSECUTIVE_FRAMES_SUSTAINED`: **`18`** frames × 10 s = **3 minutes**
+- `LAYER_1_THRESHOLD_PCT`: **`15.0%`** above personal baseline (sustained ≥ **10 minutes**)
+- `LAYER_2_THRESHOLD_PCT`: **`30.0%`** above personal baseline (or unresolved Layer 1 > **20 minutes**)
+- `ESCALATION_TIMEOUT_MINUTES`: **`5`** minutes unacknowledged in RED state
+
+---
+
 ## 🗺 Roadmap
-- [x] **Phase 1 (Current)**: Interactive web simulation, mathematical verification, Web Audio API live browser prototype, and zero-dependency core logic.
-- [ ] **Phase 2 (Q2 2027)**: Model training against the **ICBHI 2017 Respiratory Sound Database** and porting C99 fixed-point DSP to Nordic nRF5340 / STM32WB55.
-- [ ] **Phase 3 (Q3 2027)**: Pilot bench testing and observational feasibility study ($n = 30\text{--}40$ COPD patients) in partnership with a tertiary pulmonary department.
-- [ ] **Phase 4 (2028)**: Central Drugs Standard Control Organisation (**CDSCO**) Class B/C medical device regulatory pathway.
-- [ ] **Phase 5 (2028+)**: Public health deployment via **Ayushman Arogya Mandirs** and ASHA community health worker kits in high-air-pollution districts.
+- [x] **Phase 1 — Bench Proof of Concept (Current)**: Interactive web simulation, deterministic DSP core (29 Vitest tests), Web Audio API live browser prototype, and ESP32-S3 bench wiring in progress.
+- [ ] **Phase 2 — ICBHI Evaluation & Embedded Port (Target)**: Offline evaluation on the **ICBHI 2017 Respiratory Sound Database** (noting ICBHI labels wheezes and crackles, not rhonchi specifically) and porting fixed-point DSP to a **low-power MCU (target: ARM Cortex-M4 class)**.
+- [ ] **Phase 3 — Clinical Pilot (Target)**: Feasibility study ($n = 30\text{--}40$ COPD patients) in partnership with a hospital pulmonary department (ethics approval required).
+- [ ] **Phase 4 — CDSCO Regulatory Pathway (Target)**: **CDSCO** under the Medical Devices Rules 2017 (risk class to be confirmed); FDA mentioned only as a possible later market.
+- [ ] **Phase 5 — State/UT Rollout (Target)**: Public health deployment pathway via **Ayushman Arogya Mandirs** and ASHA community health worker kits in high-air-pollution districts.
 
 ---
 

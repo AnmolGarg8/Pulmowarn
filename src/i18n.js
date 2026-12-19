@@ -23,24 +23,24 @@ export const TRANSLATIONS = {
     scenariosSubtitle: 'Select a deterioration trajectory to observe sensor fusion and alert cascade:',
     scenario1Name: '1. Stable Sleep (Baseline)',
     scenario1Desc: 'Normal nocturnal breathing. CO₂ stable at 42 mmHg. Airways clear.',
-    scenario2Name: '2. Sputum Clearance (44m Lead Time)',
-    scenario2Desc: 'Mucus accumulates at 2:11 AM. Layer 0 fires at 2:14 AM. Airway cleared. Crisis averted.',
+    scenario2Name: '2. Sputum Clearance (simulated)',
+    scenario2Desc: 'Mucus accumulates at 2:11 AM. Layer 0 fires at 2:14 AM. Airway cleared in this simulated scenario.',
     scenario3Name: '3. Sputum + CO₂ Rise (Orange Dual Alert)',
     scenario3Desc: 'Mucus blockage unaddressed; alveolar hypoventilation drives CO₂ to 50 mmHg.',
     scenario4Name: '4. Critical Decompensation (Red Alert)',
     scenario4Desc: 'CO₂ crosses 60 mmHg (>30% above baseline). Siren active. 5-min 108 emergency dispatch.',
 
     // Lead Time Metrics
-    alertLeadTimeTitle: 'INNOVATION METRIC: ALERT LEAD TIME',
-    alertLeadTimeBadge: '44 MINUTES GAINED',
-    leadTimeExplanation: 'PulmoWarn detects airway secretions 44 minutes BEFORE conventional CO₂ or SpO₂ monitors alarm.',
+    alertLeadTimeTitle: 'INNOVATION METRIC: ALERT LEAD TIME (SIMULATED)',
+    alertLeadTimeBadge: 'SIMULATED LEAD TIME',
+    leadTimeExplanation: 'In our simulated scenario, PulmoWarn detects airway secretions earlier than a CO₂-only or SpO₂ monitor would alarm.',
 
     // Comparison View
     compTitle: 'CAUSE VS. CONSEQUENCE: CLINICAL MONITORING COMPARISON',
     compOximeterTitle: 'Pulse Oximeter Alone',
     compOximeterDesc: 'SpO₂ reads 96–98% normal while CO₂ accumulates silently. Reassures falsely until respiratory arrest.',
     compCo2OnlyTitle: 'CO₂ Monitor Alone',
-    compCo2OnlyDesc: 'Accurate but blind to secretions. Only alarms after CO₂ has climbed (44-minute intervention delay).',
+    compCo2OnlyDesc: 'Accurate but blind to secretions. Only alarms after CO₂ has climbed (delayed intervention in our simulation).',
     compPulmoWarnTitle: 'PulmoWarn Dual Layer',
     compPulmoWarnDesc: 'Acoustic sensor alerts at earliest sputum pooling (Layer 0), prompting clearance before blood gas destabilizes.',
 
@@ -93,24 +93,24 @@ export const TRANSLATIONS = {
     scenariosSubtitle: 'सेंसर प्रतिक्रिया और चेतावनी प्रणाली देखने के लिए परिदृश्य चुनें:',
     scenario1Name: '१. स्थिर नींद (सामान्य स्थिति)',
     scenario1Desc: 'सामान्य श्वसन। CO₂ स्तर 42 mmHg पर स्थिर। श्वसन मार्ग पूरी तरह साफ।',
-    scenario2Name: '२. कफ सफाई (44 मिनट पहले चेतावनी)',
-    scenario2Desc: 'रात 2:11 बजे कफ जमा। 2:14 बजे लेयर 0 चेतावनी। कफ साफ हुआ, संकट टला।',
+    scenario2Name: '२. कफ सफाई (सिम्युलेटेड)',
+    scenario2Desc: 'रात 2:11 बजे कफ जमा। 2:14 बजे लेयर 0 चेतावनी। इस सिम्युलेटेड परिदृश्य में कफ साफ हुआ।',
     scenario3Name: '३. कफ + CO₂ वृद्धि (ऑरेंज दोहरी चेतावनी)',
     scenario3Desc: 'कफ नहीं निकाला गया; सांस रुकने से CO₂ स्तर 50 mmHg तक बढ़ गया।',
     scenario4Name: '४. गंभीर आपातकाल (रेड अलर्ट)',
     scenario4Desc: 'CO₂ स्तर 60 mmHg के पार (>30% वृद्धि)। सायरन सक्रिय। 5 मिनट में 108 आपातकालीन कॉल।',
 
     // Lead Time Metrics
-    alertLeadTimeTitle: 'प्रमुख नवाचार: चेतावनी अग्रिम समय (लीड टाइम)',
-    alertLeadTimeBadge: '44 मिनट का समय मिला',
-    leadTimeExplanation: 'पल्मोवार्म पारम्परिक CO₂ या SpO₂ मॉनिटरों की तुलना में 44 मिनट पहले कफ जमाव को पकड़ लेता है।',
+    alertLeadTimeTitle: 'प्रमुख नवाचार: चेतावनी अग्रिम समय (सिम्युलेटेड)',
+    alertLeadTimeBadge: 'सिम्युलेटेड अग्रिम समय',
+    leadTimeExplanation: 'हमारे सिम्युलेटेड परिदृश्य में, पल्मोवार्म पारम्परिक CO₂ या SpO₂ मॉनिटरों की तुलना में पहले कफ जमाव को पकड़ लेता है।',
 
     // Comparison View
     compTitle: 'कारण बनाम परिणाम: श्वसन निगरानी की तुलना',
     compOximeterTitle: 'केवल पल्स ऑक्सीमीटर',
     compOximeterDesc: 'SpO₂ 96–98% सामान्य दिखता रहता है जबकि अंदर CO₂ जहर बनता है। झूठी तसल्ली खतरनाक होती है।',
     compCo2OnlyTitle: 'केवल CO₂ मॉनिटर',
-    compCo2OnlyDesc: 'सटीक है पर कफ नहीं सुन सकता। जब तक चेतावनी देता है (44 मिनट की देरी), स्थिति बिगड़ चुकी होती है।',
+    compCo2OnlyDesc: 'सटीक है पर कफ नहीं सुन सकता। CO₂ बढ़ने के बाद ही चेतावनी देता है।',
     compPulmoWarnTitle: 'पल्मोवार्म दोहरा स्तर',
     compPulmoWarnDesc: 'कफ जमा होते ही लेयर 0 वाइब्रेशन चेतावनी देता है, जिससे मरीज खांसकर कफ निकाल लेता है।',
 

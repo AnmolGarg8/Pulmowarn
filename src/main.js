@@ -1,28 +1,15 @@
 import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { LiveMicEngine } from './liveMic.js';
 import { ImpactEstimator } from './impactEstimator.js';
-import { setLanguage, getLanguage, t } from './i18n.js';
+import { setLanguage, getLanguage } from './i18n.js';
 import { SCENARIOS } from './scenarios.js';
 import { CONFIG } from './core/config.js';
-import { Co2Tracker } from './core/co2.js';
-import { AlertArbiter } from './core/alertArbiter.js';
-import { AcousticAnalyzer } from './core/acoustic.js';
 import { simulateScenario } from './core/simulator.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// --- CONSTANTS & DATA ---
-const COLORS = {
-    bg: 0x07101E,
-    accent: 0x00C896,
-    warning: 0xF59E0B,
-    critical: 0xEF4444,
-    safe: 0x22C55E,
-    text: 0xF1F5F9,
-    secondary: 0x94A3B8
-};
+const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // --- INITIALIZATION ---
 document.addEventListener('DOMContentLoaded', () => {
@@ -30,22 +17,24 @@ document.addEventListener('DOMContentLoaded', () => {
     initThreeJS();
     initStickyScroll();
     initRevealAnimations();
-    initParticles('hero-particles');
-    initParticles('cta-particles');
+    if (!prefersReducedMotion) {
+      initParticles('hero-particles');
+      initParticles('cta-particles');
+    }
+    initDynamicConfigAndSimValues();
+    initLazyLiveMic();
+    initPitchModeRoute();
+    initBenchPhotoFallbacks();
+    initHeroWaveform();
+    initCauseVsConsequenceChart();
 
-    // Hackathon 2027 Upgrades: Live Mic & Impact Estimator
     try {
-      const micEngine = new LiveMicEngine();
-      micEngine.init('live-mic-section');
-      window.PW_LIVE_MIC = micEngine;
-
       const estimator = new ImpactEstimator();
       estimator.init('impact-estimator-container');
       window.PW_ESTIMATOR = estimator;
-
       initAccessibilityAndI18n();
     } catch (e) {
-      console.warn('Failed to initialize advanced interactive panels:', e);
+      console.warn('Failed to initialize interactive panels:', e);
     }
 
     if (window.PW_DEMO) {
@@ -53,18 +42,141 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+// Populate all threshold & simulated lead-time values from single sources of truth
+function initDynamicConfigAndSimValues() {
+  const ratio = CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD;
+  const ratioPct = Math.round(ratio * 100);
+  const sustainedMin = Math.round((CONFIG.ACOUSTIC.MIN_CONSECUTIVE_FRAMES_SUSTAINED * CONFIG.ACOUSTIC.FRAME_DURATION_SEC) / 60);
+
+  document.querySelectorAll('[data-config-ratio]').forEach(el => {
+    el.textContent = String(ratio);
+  });
+  document.querySelectorAll('[data-config-ratio-pct]').forEach(el => {
+    el.textContent = `${ratioPct}%`;
+  });
+  document.querySelectorAll('[data-config-sustained-min]').forEach(el => {
+    el.textContent = `${sustainedMin}`;
+  });
+  document.querySelectorAll('[data-config-l1-pct]').forEach(el => {
+    el.textContent = `${CONFIG.CO2.LAYER_1_THRESHOLD_PCT}%`;
+  });
+  document.querySelectorAll('[data-config-l2-pct]').forEach(el => {
+    el.textContent = `${CONFIG.CO2.LAYER_2_THRESHOLD_PCT}%`;
+  });
+
+  // Compute simulated lead time strictly from src/core/simulator.js
+  const leadScenario = SCENARIOS.find(s => s.id === 'sputum_cleared') || SCENARIOS[1];
+  const sim = simulateScenario(leadScenario);
+  const leadMinutes = sim.computedLeadTimeMinutes || sim.leadTimeMinutes;
+
+  document.querySelectorAll('[data-sim-lead-time]').forEach(el => {
+    el.textContent = `${leadMinutes}`;
+  });
+  const heroSub = document.getElementById('hero-sim-lead-sub');
+  if (heroSub) {
+    heroSub.textContent = `In our simulated overnight scenario: ${leadMinutes} minutes earlier.`;
+  }
+}
+
+// Lazy-init the live microphone panel only when scrolled near or clicked
+function initLazyLiveMic() {
+  let loaded = false;
+  const loadMic = async () => {
+    if (loaded) return;
+    loaded = true;
+    try {
+      const { LiveMicEngine } = await import('./liveMic.js');
+      const micEngine = new LiveMicEngine();
+      micEngine.init('live-mic-section');
+      window.PW_LIVE_MIC = micEngine;
+    } catch (e) {
+      console.warn('Lazy live-mic init failed:', e);
+    }
+  };
+
+  const section = document.getElementById('live-mic-section');
+  const startBtn = document.getElementById('live-mic-toggle-btn');
+  if (startBtn) {
+    startBtn.addEventListener('click', () => {
+      if (!loaded) {
+        loadMic().then(() => {
+          if (window.PW_LIVE_MIC) window.PW_LIVE_MIC.start();
+        });
+      }
+    }, { once: true });
+  }
+  if (section && 'IntersectionObserver' in window) {
+    const obs = new IntersectionObserver(entries => {
+      if (entries[0].isIntersecting) {
+        loadMic();
+        obs.disconnect();
+      }
+    }, { rootMargin: '200px' });
+    obs.observe(section);
+  } else {
+    loadMic();
+  }
+}
+
+// Dynamic import for Pitch Mode (#pitch)
+function initPitchModeRoute() {
+  const launch = async () => {
+    const mod = await import('./pitchMode.js');
+    mod.openPitchMode();
+  };
+  document.querySelectorAll('a[href="#pitch"], #nav-pitch-link').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      if (window.location.hash !== '#pitch') {
+        history.pushState(null, '', '#pitch');
+      }
+      launch();
+    });
+  });
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#pitch') launch();
+  });
+  if (window.location.hash === '#pitch') launch();
+}
+
+// Gracefully show bench photos only if files exist; otherwise show styled placeholder card
+function initBenchPhotoFallbacks() {
+  document.querySelectorAll('.bench-photo-img').forEach(img => {
+    const card = img.closest('.bench-photo-slot');
+    const placeholder = card ? card.querySelector('.bench-photo-placeholder') : null;
+    img.addEventListener('load', () => {
+      if (img.naturalWidth > 0) {
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      }
+    });
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+      if (placeholder) placeholder.style.display = 'flex';
+    });
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        img.style.display = 'block';
+        if (placeholder) placeholder.style.display = 'none';
+      } else {
+        img.style.display = 'none';
+        if (placeholder) placeholder.style.display = 'flex';
+      }
+    }
+  });
+}
+
 function initAccessibilityAndI18n() {
-  // Bilingual Language Toggle
   const langBtn = document.getElementById('lang-toggle-btn');
   if (langBtn) {
     langBtn.addEventListener('click', () => {
       const next = getLanguage() === 'en' ? 'hi' : 'en';
       setLanguage(next);
       langBtn.textContent = next === 'en' ? '🇮🇳 हिंदी' : '🇬🇧 English';
+      if (window.PW_DEMO) window.PW_DEMO.update();
     });
   }
 
-  // Large Text Toggle
   const textBtn = document.getElementById('a11y-large-text');
   if (textBtn) {
     textBtn.addEventListener('click', () => {
@@ -79,7 +191,6 @@ function initAccessibilityAndI18n() {
     });
   }
 
-  // High Contrast Toggle
   const contrastBtn = document.getElementById('a11y-high-contrast');
   if (contrastBtn) {
     contrastBtn.addEventListener('click', () => {
@@ -99,9 +210,10 @@ function initParticles(canvasId) {
     const canvas = document.getElementById(canvasId);
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    
+    if (!ctx) return;
+
     let particles = [];
-    const count = 100;
+    const count = 80;
 
     const resize = () => {
         canvas.width = canvas.clientWidth;
@@ -111,55 +223,191 @@ function initParticles(canvasId) {
     resize();
 
     class Particle {
-        constructor() {
-            this.reset();
-        }
+        constructor() { this.reset(); }
         reset() {
             this.x = Math.random() * canvas.width;
             this.y = Math.random() * canvas.height;
             this.size = Math.random() * 2 + 1;
-            this.speedX = (Math.random() - 0.5) * 0.5;
-            this.speedY = (Math.random() - 0.5) * 0.5;
+            this.speedX = (Math.random() - 0.5) * 0.4;
+            this.speedY = (Math.random() - 0.5) * 0.4;
             this.life = Math.random() * 0.5 + 0.5;
         }
         update() {
             this.x += this.speedX;
             this.y += this.speedY;
-            
-            // Breathing effect: move toward/away from center
-            const dx = this.x - canvas.width / 2;
-            const dy = this.y - canvas.height / 2;
-            const dist = Math.sqrt(dx * dx + dy * dy);
-            const force = Math.sin(Date.now() * 0.001) * 0.01;
-            
-            this.x += (dx / dist) * force;
-            this.y += (dy / dist) * force;
-
             if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
                 this.reset();
             }
         }
         draw() {
-            ctx.fillStyle = `rgba(0, 200, 150, ${this.life * 0.5})`;
+            ctx.fillStyle = `rgba(0, 200, 150, ${this.life * 0.35})`;
             ctx.beginPath();
             ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
             ctx.fill();
         }
     }
 
-    for (let i = 0; i < count; i++) {
-        particles.push(new Particle());
-    }
+    for (let i = 0; i < count; i++) particles.push(new Particle());
 
     const animate = () => {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        particles.forEach(p => {
-            p.update();
-            p.draw();
-        });
+        particles.forEach(p => { p.update(); p.draw(); });
         requestAnimationFrame(animate);
     };
     animate();
+}
+
+// Subtle animated waveform behind the hero reacting to active simulator state
+function initHeroWaveform() {
+  const canvas = document.getElementById('hero-waveform-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const resize = () => {
+    canvas.width = canvas.clientWidth || 1200;
+    canvas.height = canvas.clientHeight || 220;
+  };
+  window.addEventListener('resize', resize);
+  resize();
+
+  let phase = 0;
+  const draw = () => {
+    const W = canvas.width;
+    const H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const activeBeat = window.PW_DEMO?.beats?.[window.PW_DEMO.currentBeat];
+    const color = activeBeat?.statusColor || '#00C896';
+    const ratio = activeBeat?.rhonchiRatio ?? 0.14;
+    const amp = 10 + ratio * 42;
+
+    ctx.strokeStyle = color + '44';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 6) {
+      const y = H / 2 + Math.sin(x * 0.012 + phase) * amp * Math.sin((x / W) * Math.PI);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = color + '22';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for (let x = 0; x <= W; x += 6) {
+      const y = H / 2 + Math.sin(x * 0.02 + phase * 1.4 + 1.2) * (amp * 0.65) * Math.sin((x / W) * Math.PI);
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    if (!prefersReducedMotion) {
+      phase += 0.03 + ratio * 0.04;
+      requestAnimationFrame(draw);
+    }
+  };
+  draw();
+}
+
+// Animated Cause vs Consequence mini-chart driven by simulator data
+function initCauseVsConsequenceChart() {
+  const canvas = document.getElementById('cvc-mini-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const sim = simulateScenario(SCENARIOS.find(s => s.id === 'critical_red') || SCENARIOS[3]);
+  const pts = [
+    { label: '2:00 AM', rhonchi: 0.12, co2: 42, spo2: 97 },
+    ...sim.beats.map(b => ({ label: b.time, rhonchi: b.rhonchiRatio, co2: b.co2, spo2: b.spO2 ?? 96 }))
+  ];
+
+  let progress = prefersReducedMotion ? 1 : 0;
+
+  const drawChart = () => {
+    const W = canvas.width;
+    const H = canvas.height;
+    const P = { t: 28, r: 24, b: 36, l: 46 };
+    const gW = W - P.l - P.r;
+    const gH = H - P.t - P.b;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#050C18';
+    ctx.fillRect(0, 0, W, H);
+
+    // Grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i <= 4; i++) {
+      const y = P.t + (gH / 4) * i;
+      ctx.beginPath();
+      ctx.moveTo(P.l, y);
+      ctx.lineTo(P.l + gW, y);
+      ctx.stroke();
+    }
+
+    const toX = i => P.l + (i / (pts.length - 1)) * gW;
+    // Normalized 0..100 display scale:
+    // Rhonchi: ratio * 100
+    // CO2: mapped 35..70 -> 10..95
+    // SpO2: mapped 80..100 -> 10..95
+    const drawSeries = (getter, color, label, legendX) => {
+      const maxIdx = Math.max(1, Math.floor(progress * (pts.length - 1)));
+      const frac = progress * (pts.length - 1) - (maxIdx - 1);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (let i = 0; i <= Math.min(maxIdx, pts.length - 1); i++) {
+        const x = toX(i);
+        const y = P.t + gH - (getter(pts[i]) / 100) * gH;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Legend
+      ctx.fillStyle = color;
+      ctx.fillRect(legendX, 10, 14, 4);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillText(label, legendX + 20, 16);
+      void frac;
+    };
+
+    // Rhonchi ratio threshold reference line from CONFIG
+    const threshY = P.t + gH - ((CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD * 100) / 100) * gH;
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = 'rgba(245,158,11,0.45)';
+    ctx.beginPath();
+    ctx.moveTo(P.l, threshY);
+    ctx.lineTo(P.l + gW, threshY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#F59E0B';
+    ctx.font = '10px monospace';
+    ctx.fillText(`Rhonchi rule (${Math.round(CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD * 100)}%)`, P.l + 6, threshY - 5);
+
+    drawSeries(p => Math.min(100, p.spo2), '#38BDF8', 'SpO₂ (stays flat early)', P.l);
+    drawSeries(p => ((p.co2 - 35) / 35) * 90 + 5, '#EF4444', 'CO₂ (rises later)', P.l + 170);
+    drawSeries(p => p.rhonchi * 100, '#F59E0B', 'Rhonchi score (rises FIRST)', P.l + 300);
+
+    // X labels
+    ctx.fillStyle = '#64748B';
+    ctx.font = '10px monospace';
+    ctx.textAlign = 'center';
+    pts.forEach((p, i) => ctx.fillText(p.label, toX(i), H - 12));
+    ctx.textAlign = 'left';
+
+    if (!prefersReducedMotion) {
+      progress += 0.004;
+      if (progress > 1.25) progress = 0;
+      requestAnimationFrame(drawChart);
+    }
+  };
+
+  drawChart();
 }
 
 // --- NAVIGATION ---
@@ -167,69 +415,37 @@ function initNavigation() {
   const nav = document.getElementById('main-nav');
   if (!nav) return;
 
-  // Scroll effect (background blur on scroll)
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 50) {
-      nav.classList.add('scrolled');
-    } else {
-      nav.classList.remove('scrolled');
-    }
-  });
+    if (window.scrollY > 50) nav.classList.add('scrolled');
+    else nav.classList.remove('scrolled');
+  }, { passive: true });
 
-  // 1. Fixed IntersectionObserver for active link highlighting
   const navObserver = new IntersectionObserver(entries => {
     entries.forEach(entry => {
       if (entry.isIntersecting) {
-        document.querySelectorAll('.nav-link')
-          .forEach(l => l.classList.remove('active'));
-        
-        const sectionId = entry.target.id;
-        const matchingLink = document.querySelector(
-          `.nav-link[href="#${sectionId}"]`
-        );
-        if (matchingLink) {
-          matchingLink.classList.add('active');
-        }
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        const matchingLink = document.querySelector(`.nav-link[href="#${entry.target.id}"]`);
+        if (matchingLink) matchingLink.classList.add('active');
       }
     });
-  }, { 
-    threshold: 0.5,
-    rootMargin: '-64px 0px 0px 0px'
-  });
+  }, { threshold: 0.4, rootMargin: '-64px 0px 0px 0px' });
 
-  const navTargets = [
-    'problem-section', 'solution-section',
-    'demo-section', 'research-section'
-  ];
-  navTargets.forEach(id => {
+  ['problem-section', 'solution-section', 'demo-section', 'bench-prototype', 'business-model', 'research-section'].forEach(id => {
     const el = document.getElementById(id);
     if (el) navObserver.observe(el);
   });
 
-  // 2. Universal Smooth Scroll (including Nav CTA)
   document.querySelectorAll('.nav-link, #nav-cta').forEach(link => {
     link.addEventListener('click', e => {
       const href = link.getAttribute('href');
-      if (href && href.startsWith('#')) {
+      if (href && href.startsWith('#') && href !== '#pitch') {
         e.preventDefault();
         const target = document.querySelector(href);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   });
 
-  // 3. Scroll Progress Bar
-  window.addEventListener('scroll', function() {
-    var scrollTop = window.scrollY;
-    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    var progress  = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
-    var bar = document.getElementById('scroll-progress-bar');
-    if (bar) bar.style.width = Math.min(progress, 100) + '%';
-  }, { passive: true });
-
-  // Add top padding to body for fixed nav
   document.body.style.paddingTop = '64px';
 }
 
@@ -238,93 +454,67 @@ function initThreeJS() {
     const createDevice = (canvasId) => {
         const canvas = document.getElementById(canvasId);
         if (!canvas) return;
-
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
+        if (!width || !height) return;
 
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        } catch {
+          return;
+        }
         renderer.setSize(width, height, false);
-        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(35, width / height, 0.1, 1000);
-        camera.position.z = 6;
-
-        // Premium Device Body (Brushed Metallic)
-        const geometry = new THREE.BoxGeometry(2.8, 1.6, 0.6);
-        const material = new THREE.MeshPhysicalMaterial({
-            color: 0x777777,
-            roughness: 0.4,
-            metalness: 0.8,
-            clearcoat: 1.0,
-            clearcoatRoughness: 0.1
-        });
-        const device = new THREE.Mesh(geometry, material);
-        scene.add(device);
-
-        // Medical-Grade Screen (OLED style)
-        const screenGeo = new THREE.PlaneGeometry(2.2, 1.2);
-        const screenMat = new THREE.MeshStandardMaterial({ 
-            color: 0x000000,
-            emissive: 0x00C896,
-            emissiveIntensity: 0.05,
-            roughness: 0.1,
-            metalness: 0.2
-        });
-        const screen = new THREE.Mesh(screenGeo, screenMat);
-        screen.position.z = 0.301;
-        device.add(screen);
-
-        // Screen Inner Glow
-        const innerGlow = new THREE.PointLight(0x00C896, 1, 3);
-        innerGlow.position.set(0, 0, 0.4);
-        device.add(innerGlow);
-
-        // Lighting System
-        const mainLight = new THREE.DirectionalLight(0xffffff, 5);
-        mainLight.position.set(5, 5, 10);
-        scene.add(mainLight);
-
-        // Top/Bottom High-Intensity Lights
-        const topLight = new THREE.PointLight(0xffffff, 3);
-        topLight.position.set(0, 10, 0);
-        scene.add(topLight);
-
-        const bottomLight = new THREE.PointLight(0x00C896, 2);
-        bottomLight.position.set(0, -10, 0);
-        scene.add(bottomLight);
-
-        // Camera Positioning
         camera.position.z = 5;
         camera.position.y = 0.5;
         camera.lookAt(0, 0, 0);
 
-        // Animation
+        const device = new THREE.Mesh(
+          new THREE.BoxGeometry(2.8, 1.6, 0.6),
+          new THREE.MeshPhysicalMaterial({ color: 0x777777, roughness: 0.4, metalness: 0.8, clearcoat: 1.0, clearcoatRoughness: 0.1 })
+        );
+        scene.add(device);
+
+        const screen = new THREE.Mesh(
+          new THREE.PlaneGeometry(2.2, 1.2),
+          new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x00C896, emissiveIntensity: 0.05, roughness: 0.1, metalness: 0.2 })
+        );
+        screen.position.z = 0.301;
+        device.add(screen);
+
+        const innerGlow = new THREE.PointLight(0x00C896, 1, 3);
+        innerGlow.position.set(0, 0, 0.4);
+        device.add(innerGlow);
+
+        const mainLight = new THREE.DirectionalLight(0xffffff, 5);
+        mainLight.position.set(5, 5, 10);
+        scene.add(mainLight);
+
         let targetRotationX = -0.2;
         let targetRotationY = 0.5;
 
         const animate = () => {
-            requestAnimationFrame(animate);
-            device.position.y = Math.sin(Date.now() * 0.001) * 0.1;
+            if (!prefersReducedMotion) requestAnimationFrame(animate);
+            device.position.y = Math.sin(Date.now() * 0.001) * 0.08;
             device.rotation.x += (targetRotationX - device.rotation.x) * 0.05;
             device.rotation.y += (targetRotationY - device.rotation.y) * 0.05;
-            if (Math.abs(targetRotationY) < 0.01) {
-                device.rotation.y += 0.005;
-            }
             renderer.render(scene, camera);
         };
         animate();
 
         window.addEventListener('mousemove', (e) => {
-            const x = (e.clientX / window.innerWidth) - 0.5;
-            const y = (e.clientY / window.innerHeight) - 0.5;
-            targetRotationY = x * 0.8;
-            targetRotationX = y * 0.4;
-        });
+            targetRotationY = ((e.clientX / window.innerWidth) - 0.5) * 0.8;
+            targetRotationX = ((e.clientY / window.innerHeight) - 0.5) * 0.4;
+        }, { passive: true });
 
         window.addEventListener('resize', () => {
             const w = canvas.clientWidth;
             const h = canvas.clientHeight;
+            if (!w || !h) return;
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h, false);
@@ -356,25 +546,43 @@ function updateSolutionOLED(state, text) {
     const dot = document.getElementById('oled-dot');
     const label = document.getElementById('oled-text');
     if (!dot || !label) return;
-    
-    if (state === 'safe') {
-        dot.style.background = 'var(--safe)';
-        label.innerText = text;
-    } else if (state === 'warning') {
-        dot.style.background = 'var(--warning)';
-        label.innerText = text;
-    } else {
-        dot.style.background = 'var(--critical)';
-        label.innerText = text;
-    }
+    dot.style.background = state === 'safe' ? 'var(--safe)' : state === 'warning' ? 'var(--warning)' : 'var(--critical)';
+    label.innerText = text;
 }
+
+// --- CAREGIVER SMS/PUSH COPY (EN + HI) ---
+const CAREGIVER_MESSAGES = {
+  GREEN: {
+    en: 'No alert — patient breathing within baseline.',
+    hi: 'कोई चेतावनी नहीं — सांस सामान्य स्तर पर है।'
+  },
+  AMBER: {
+    en: 'Layer 0 (Amber): Possible airway congestion heard for 3 min. Please sit upright and try gentle huff coughing.',
+    hi: 'लेयर 0 (अंबर): 3 मिनट से कफ की ध्वनि। कृपया सीधे बैठें और हल्की हफ कफिंग करें।'
+  },
+  YELLOW: {
+    en: 'Layer 1 (Yellow): CO₂ trend is ≥15% above baseline for 10 min. Check on the patient and contact their doctor.',
+    hi: 'लेयर 1 (पीला): 10 मिनट से CO₂ सामान्य से ≥15% अधिक। मरीज की जांच करें और डॉक्टर से संपर्क करें।'
+  },
+  ORANGE: {
+    en: 'Urgent (Orange): Airway congestion + rising CO₂ detected together. Immediate caregiver check needed.',
+    hi: 'अत्यावश्यक (नारंगी): कफ रुकावट और बढ़ता CO₂ दोनों सक्रिय। तुरंत देखभाल की आवश्यकता है।'
+  },
+  RED: {
+    en: 'CRITICAL (Red): CO₂ >30% above baseline. Unacknowledged 5-min escalation to 108 emergency services (simulated).',
+    hi: 'गंभीर (लाल): CO₂ सामान्य से >30% अधिक। 5 मिनट तक प्रतिक्रिया न मिलने पर 108 आपातकालीन एस्केलेशन (सिम्युलेटेड)।'
+  }
+};
 
 // --- INTERACTIVE CLINICAL SIMULATION (Single Source of Truth) ---
 export const PW_DEMO = {
-  currentScenario: 1, // Default to Scenario 2 (44m lead time)
+  currentScenario: 1, // Default to Scenario 2
   currentBeat: 0,
   animT: 0,
   animRunning: false,
+  isPlaying: true,
+  speed: 1, // 1x, 4x, 12x
+  playInterval: null,
   scenarios: SCENARIOS.map(sc => simulateScenario(sc)),
 
   switchScenario(idx) {
@@ -383,26 +591,26 @@ export const PW_DEMO = {
 
     for (let i = 0; i < 4; i++) {
       const tab = document.getElementById('scenario-tab-' + i);
-      if (tab) {
-        if (i === idx) tab.classList.add('active');
-        else tab.classList.remove('active');
-      }
+      if (tab) tab.classList.toggle('active', i === idx);
     }
 
+    const sc = this.scenarios[idx];
     const descEl = document.getElementById('scenario-desc-pill');
-    if (descEl) descEl.textContent = this.scenarios[idx].subtitle || this.scenarios[idx].title;
+    if (descEl) descEl.textContent = sc.subtitle || sc.title;
 
     const leadTimePill = document.getElementById('lead-time-pill');
     if (leadTimePill) {
-      if (this.scenarios[idx].hasLeadTime) {
+      if (sc.hasLeadTime) {
+        const lt = sc.computedLeadTimeMinutes || sc.leadTimeMinutes;
         leadTimePill.style.display = 'inline-flex';
-        leadTimePill.innerHTML = `<span>⏱️</span> <strong>${this.scenarios[idx].leadTimeMinutes} MINUTES GAINED</strong> <span style="font-size:11px;color:#94A3B8;font-weight:400;">(Earlier than CO₂ / SpO₂)</span>`;
+        leadTimePill.innerHTML = `<span>⏱️</span> <strong>${lt} MIN (SIMULATED)</strong> <span style="font-size:11px;color:#94A3B8;font-weight:400;">(Earlier than CO₂-only alarm)</span>`;
       } else {
         leadTimePill.style.display = 'none';
       }
     }
 
     this.buildTimeline();
+    this.updateLeadComparisonBar();
     this.update();
   },
 
@@ -410,16 +618,85 @@ export const PW_DEMO = {
     return this.scenarios[this.currentScenario].beats;
   },
 
+  setSpeed(mult) {
+    this.speed = mult;
+    document.querySelectorAll('.sim-speed-btn').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.speed) === mult);
+    });
+    if (this.isPlaying) {
+      this.stopTimer();
+      this.startTimer();
+    }
+  },
+
+  togglePlay() {
+    this.isPlaying = !this.isPlaying;
+    const btn = document.getElementById('sim-play-pause-btn');
+    if (btn) btn.textContent = this.isPlaying ? '⏸ Pause' : '▶ Play';
+    if (this.isPlaying) this.startTimer();
+    else this.stopTimer();
+  },
+
+  restart() {
+    this.currentBeat = 0;
+    this.update();
+    this.buildTimeline();
+    if (this.isPlaying) {
+      this.stopTimer();
+      this.startTimer();
+    }
+  },
+
+  startTimer() {
+    const baseMs = 3600;
+    const intervalMs = Math.max(300, Math.round(baseMs / this.speed));
+    this.playInterval = setInterval(() => {
+      this.currentBeat = (this.currentBeat + 1) % this.beats.length;
+      this.update();
+      this.buildTimeline();
+    }, intervalMs);
+  },
+
+  stopTimer() {
+    if (this.playInterval) {
+      clearInterval(this.playInterval);
+      this.playInterval = null;
+    }
+  },
+
+  updateLeadComparisonBar() {
+    const bar = document.getElementById('sim-amber-vs-co2-bar');
+    if (!bar) return;
+    const sc = this.scenarios[this.currentScenario];
+    if (!sc.hasLeadTime) {
+      bar.innerHTML = `<span style="color:#22C55E;">No alert fired in this baseline night scenario.</span>`;
+      return;
+    }
+    const lt = sc.computedLeadTimeMinutes || sc.leadTimeMinutes;
+    const amberTxt = sc.amberTime || '2:14 AM';
+    const co2Txt = sc.co2AlertTime || '2:58 AM (est. CO₂-only)';
+    bar.innerHTML = `
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:12px;margin-bottom:8px;">
+        <span style="color:#F59E0B;"><strong>Layer 0 AMBER:</strong> ${amberTxt}</span>
+        <span style="color:#00C896;font-family:var(--font-mono);font-weight:700;">+${lt} min simulated lead time</span>
+        <span style="color:#EF4444;"><strong>CO₂-only alarm:</strong> ${co2Txt}</span>
+      </div>
+      <div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.08);overflow:hidden;display:flex;">
+        <div style="width:22%;background:#22C55E;" title="Normal"></div>
+        <div style="width:56%;background:linear-gradient(90deg,#F59E0B,#00C896);" title="Simulated Lead Time Window"></div>
+        <div style="width:22%;background:#EF4444;" title="CO₂-only late alarm"></div>
+      </div>
+    `;
+  },
+
   buildTimeline() {
     const container = document.getElementById('demo-timeline');
     if (!container) return;
     container.innerHTML = '';
 
-    const self = this;
     this.beats.forEach((beat, i) => {
-      const isActive = (i === self.currentBeat);
+      const isActive = (i === this.currentBeat);
       const div = document.createElement('div');
-
       div.style.cssText = [
         'display:flex',
         'align-items:center',
@@ -443,21 +720,10 @@ export const PW_DEMO = {
         + `<div style="font-family:monospace;font-size:9px;padding:3px 7px;border-radius:4px;border:1px solid ${beat.statusColor}33;color:${beat.statusColor};white-space:nowrap;flex-shrink:0">${beat.status}</div>`;
 
       div.addEventListener('click', () => {
-        self.currentBeat = i;
-        self.update();
-        self.buildTimeline();
+        this.currentBeat = i;
+        this.update();
+        this.buildTimeline();
       });
-      div.addEventListener('mouseenter', () => {
-        if (i !== self.currentBeat) {
-          div.style.background = 'rgba(255,255,255,0.04)';
-        }
-      });
-      div.addEventListener('mouseleave', () => {
-        if (i !== self.currentBeat) {
-          div.style.background = 'rgba(255,255,255,0.02)';
-        }
-      });
-
       container.appendChild(div);
     });
   },
@@ -466,7 +732,6 @@ export const PW_DEMO = {
     const beat = this.beats[this.currentBeat];
     if (!beat) return;
 
-    // Status badge & desc
     const badge = document.getElementById('demo-status-badge');
     const desc  = document.getElementById('demo-status-desc');
     const card  = document.getElementById('demo-status-card');
@@ -477,24 +742,33 @@ export const PW_DEMO = {
     if (desc) desc.textContent = beat.desc;
     if (card) card.style.borderColor = beat.statusColor + '22';
 
-    // Draw phone notification
-    this.drawPhone();
+    // Update bilingual caregiver SMS/push mock
+    const cgEn = document.getElementById('caregiver-msg-en');
+    const cgHi = document.getElementById('caregiver-msg-hi');
+    const cgState = document.getElementById('caregiver-msg-state');
+    const copy = CAREGIVER_MESSAGES[beat.state] || CAREGIVER_MESSAGES.GREEN;
+    if (cgEn) cgEn.textContent = copy.en;
+    if (cgHi) cgHi.textContent = copy.hi;
+    if (cgState) {
+      cgState.textContent = `${beat.state} · ${beat.time}`;
+      cgState.style.color = beat.statusColor;
+    }
 
-    // Draw CO2 graph
+    this.drawPhone();
     this.drawGraph();
 
-    // Update insight
     const insight = document.getElementById('demo-insight-text');
     if (insight) {
-      if (this.scenarios[this.currentScenario].hasLeadTime && this.currentBeat >= 2) {
-        const lt = this.scenarios[this.currentScenario].leadTimeMinutes;
-        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Key insight:</span> `
-          + `PulmoWarn detected the problem early at ${this.beats[1]?.time || '2:11 AM'} — `
+      const sc = this.scenarios[this.currentScenario];
+      if (sc.hasLeadTime && this.currentBeat >= 2) {
+        const lt = sc.computedLeadTimeMinutes || sc.leadTimeMinutes;
+        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> `
+          + `In this scenario, Layer 0 fired at ${this.beats[1]?.time || '2:11 AM'} — `
           + `<strong style="color:#00C896">${lt} minutes</strong> `
-          + `before critical emergency threshold was reached.`;
+          + `before the CO₂-only escalation threshold (simulated, not clinical data).`;
       } else {
-        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Key insight:</span> `
-          + `PulmoWarn monitors dual acoustic and transcutaneous CO₂ biosensors in continuous real-time equilibrium.`;
+        insight.innerHTML = `<span style="color:#00C896;font-weight:600">Simulated insight:</span> `
+          + `PulmoWarn evaluates acoustic rhonchi ratio and CO₂ trend continuously using thresholds in src/core/config.js.`;
       }
     }
   },
@@ -510,41 +784,19 @@ export const PW_DEMO = {
 
     ctx.fillStyle = '#08101E';
     ctx.fillRect(0, 0, W, H);
-
-    // Device body
     ctx.fillStyle = '#EFEFED';
     this.rrect(ctx, 24, 16, W-48, H-32, 12);
     ctx.fill();
-
-    // Teal trim
     ctx.strokeStyle = '#00C896';
     ctx.lineWidth = 2.5;
     this.rrect(ctx, 24, 16, W-48, H-32, 12);
     ctx.stroke();
-
-    // OLED area
     ctx.fillStyle = '#050A12';
     this.rrect(ctx, 52, 32, W-104, H-64, 6);
     ctx.fill();
 
-    // Sensor dot
-    ctx.fillStyle = '#1A2A3A';
-    ctx.beginPath();
-    ctx.arc(40, H/2, 7, 0, Math.PI*2);
-    ctx.fill();
-    ctx.strokeStyle = '#2A3A4A';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // OLED content
     const ox = 52, oy = 32, ow = W-104, oh = H-64;
     const cx = ox + ow/2, cy = oy + oh/2;
-
-    // Scanlines
-    for (let sy = oy; sy < oy+oh; sy += 3) {
-      ctx.fillStyle = 'rgba(0,200,150,0.015)';
-      ctx.fillRect(ox, sy, ow, 1);
-    }
 
     if (beat.oledState === 'normal' || beat.oledState === 'detecting') {
       const pulse = 0.5 + Math.sin(t * 2.0) * 0.5;
@@ -552,51 +804,30 @@ export const PW_DEMO = {
       gr.addColorStop(0, `rgba(34,197,94,${0.8+pulse*0.2})`);
       gr.addColorStop(1, 'rgba(34,197,94,0)');
       ctx.fillStyle = gr;
-      ctx.beginPath();
-      ctx.arc(ox+24, cy, 24+pulse*6, 0, Math.PI*2);
-      ctx.fill();
-
-      ctx.fillStyle = '#22C55E';
-      ctx.font = 'bold 12px monospace';
-      ctx.textAlign = 'left';
-      const label = beat.oledState === 'normal' ? 'NORMAL' : 'DETECTING';
-      ctx.fillText(label, ox+50, cy-10);
-      ctx.font = '10px monospace';
-      ctx.fillStyle = '#166534';
+      ctx.beginPath(); ctx.arc(ox+24, cy, 24+pulse*6, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#22C55E'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+      ctx.fillText(beat.oledState === 'normal' ? 'NORMAL' : 'DETECTING', ox+50, cy-10);
+      ctx.font = '10px monospace'; ctx.fillStyle = '#166534';
       ctx.fillText(`CO\u2082: ${beat.co2} mmHg`, ox+50, cy+6);
       ctx.fillText(`AIRWAYS: ${beat.oledState === 'normal' ? 'CLEAR' : 'PATTERN?'}`, ox+50, cy+20);
     } else if (beat.oledState === 'amber' || beat.oledState === 'yellow') {
       const col = beat.oledState === 'amber' ? '#F59E0B' : '#EAB308';
       const blk = Math.sin(t * 4.0) > 0;
       ctx.fillStyle = blk ? col : '#5A3500';
-      ctx.beginPath();
-      ctx.arc(ox+22, cy, 15, 0, Math.PI*2);
-      ctx.fill();
-
-      ctx.fillStyle = col;
-      ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'left';
+      ctx.beginPath(); ctx.arc(ox+22, cy, 15, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = col; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
       ctx.fillText(beat.status.includes('DUAL') ? 'DUAL ALERT' : 'ALERT', ox+46, cy-10);
-      ctx.font = '9px monospace';
-      ctx.fillStyle = '#8A5A00';
+      ctx.font = '9px monospace'; ctx.fillStyle = '#8A5A00';
       ctx.fillText(`CO\u2082: ${beat.co2} mmHg`, ox+46, cy+6);
       ctx.fillText('CLEAR AIRWAY', ox+46, cy+20);
-    } else if (beat.oledState === 'red') {
+    } else {
       const blk2 = Math.sin(t * 6.5) > 0;
-      if (blk2) {
-        ctx.fillStyle = 'rgba(239,68,68,0.12)';
-        ctx.fillRect(ox, oy, ow, oh);
-      }
-      ctx.fillStyle = blk2 ? '#EF4444' : '#7F1D1D';
-      ctx.font = 'bold 13px monospace';
-      ctx.textAlign = 'center';
-      const title = beat.isEmergencyDispatched ? '!! 108 DISPATCH !!' : '!! CRITICAL !!';
-      ctx.fillText(title, cx, cy-12);
-      ctx.font = '10px monospace';
-      ctx.fillStyle = blk2 ? '#FCA5A5' : '#DC2626';
+      if (blk2) { ctx.fillStyle = 'rgba(239,68,68,0.12)'; ctx.fillRect(ox, oy, ow, oh); }
+      ctx.fillStyle = blk2 ? '#EF4444' : '#7F1D1D'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText(beat.isEmergencyDispatched ? '!! 108 DISPATCH !!' : '!! CRITICAL !!', cx, cy-12);
+      ctx.font = '10px monospace'; ctx.fillStyle = blk2 ? '#FCA5A5' : '#DC2626';
       ctx.fillText(`CO\u2082: ${beat.co2} mmHg`, cx, cy+6);
-      const subtitle = beat.isEmergencyDispatched ? 'AMBULANCE CALLED' : 'CALL FOR HELP';
-      ctx.fillText(subtitle, cx, cy+22);
+      ctx.fillText(beat.isEmergencyDispatched ? 'AMBULANCE CALLED' : 'CALL FOR HELP', cx, cy+22);
       ctx.textAlign = 'left';
     }
   },
@@ -615,44 +846,31 @@ export const PW_DEMO = {
     ctx.fill();
 
     if (!beat.notifTitle) {
-      ctx.fillStyle = '#334155';
+      ctx.fillStyle = '#64748B';
       ctx.font = '12px Inter, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('No alerts — patient stable', W/2, H/2+4);
+      ctx.fillText('No alerts — patient stable (simulated)', W/2, H/2+4);
       ctx.textAlign = 'left';
       return;
     }
 
-    // Notification card
     ctx.fillStyle = 'rgba(255,255,255,0.04)';
-    ctx.strokeStyle = (beat.notifColor || '#EF4444') + '30';
+    ctx.strokeStyle = (beat.notifColor || '#EF4444') + '44';
     ctx.lineWidth = 1;
     this.rrect(ctx, 8, 6, W-16, H-12, 8);
     ctx.fill(); ctx.stroke();
 
-    // Dot + app name
     ctx.fillStyle = beat.notifColor || '#EF4444';
-    ctx.beginPath();
-    ctx.arc(20, 22, 5, 0, Math.PI*2);
-    ctx.fill();
-    ctx.font = 'bold 10px monospace';
-    ctx.fillText('PulmoWarn', 30, 26);
+    ctx.beginPath(); ctx.arc(20, 22, 5, 0, Math.PI*2); ctx.fill();
+    ctx.font = 'bold 10px monospace'; ctx.fillText('PulmoWarn', 30, 26);
 
-    // Time
-    ctx.fillStyle = '#475569';
-    ctx.font = '9px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(beat.time, W-12, 26);
-    ctx.textAlign = 'left';
+    ctx.fillStyle = '#64748B'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText(beat.time, W-12, 26); ctx.textAlign = 'left';
 
-    // Title
-    ctx.fillStyle = '#F1F5F9';
-    ctx.font = 'bold 12px Inter, sans-serif';
+    ctx.fillStyle = '#F1F5F9'; ctx.font = 'bold 12px Inter, sans-serif';
     ctx.fillText(beat.notifTitle, 14, 46);
 
-    // Body text (wrapped)
-    ctx.fillStyle = '#64748B';
-    ctx.font = '10px Inter, sans-serif';
+    ctx.fillStyle = '#94A3B8'; ctx.font = '10px Inter, sans-serif';
     const words = (beat.notifBody || '').split(' ');
     let line = '', ly = 62;
     for (let wi = 0; wi < words.length; wi++) {
@@ -669,7 +887,6 @@ export const PW_DEMO = {
     const canvas = document.getElementById('demo-co2-graph');
     if (!canvas) return;
     const W = canvas.width, H = canvas.height;
-    canvas.width = W; // force redraw clear
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
 
@@ -682,109 +899,47 @@ export const PW_DEMO = {
     const toX = (i, total) => P.l + (i / Math.max(total-1, 1)) * gW;
     const toY = (v) => P.t + gH - ((v - minV) / (maxV - minV)) * gH;
 
-    // Dynamic thresholds derived strictly from core CONFIG
     const baselineCo2 = 42.0;
-    const l1Threshold = Math.round(baselineCo2 * (1 + CONFIG.CO2.LAYER_1_THRESHOLD_PCT / 100)); // 48
-    const l2Threshold = Math.round(baselineCo2 * (1 + CONFIG.CO2.LAYER_2_CRITICAL_PCT / 100));   // 55
+    const l1Threshold = Math.round(baselineCo2 * (1 + CONFIG.CO2.LAYER_1_THRESHOLD_PCT / 100));
+    const l2Threshold = Math.round(baselineCo2 * (1 + CONFIG.CO2.LAYER_2_THRESHOLD_PCT / 100));
 
-    // Danger zone fills
     ctx.fillStyle = 'rgba(239,68,68,0.07)';
     ctx.fillRect(P.l, toY(l2Threshold), gW, toY(maxV) - toY(l2Threshold));
     ctx.fillStyle = 'rgba(245,158,11,0.07)';
     ctx.fillRect(P.l, toY(l1Threshold), gW, toY(l2Threshold) - toY(l1Threshold));
 
-    // Threshold reference lines
-    const thresholds = [
-      [baselineCo2, '#22C55E', 'baseline'],
-      [l1Threshold, '#EAB308', 'L1'],
-      [l2Threshold, '#EF4444', 'L2']
-    ];
-    thresholds.forEach(th => {
-      ctx.strokeStyle = th[1] + '50';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([3, 5]);
-      ctx.beginPath();
-      ctx.moveTo(P.l, toY(th[0]));
-      ctx.lineTo(P.l + gW, toY(th[0]));
-      ctx.stroke();
-      ctx.fillStyle = th[1] + '80';
-      ctx.font = '8px monospace';
-      ctx.textAlign = 'right';
+    [[baselineCo2, '#22C55E', 'baseline'], [l1Threshold, '#EAB308', 'L1'], [l2Threshold, '#EF4444', 'L2']].forEach(th => {
+      ctx.strokeStyle = th[1] + '50'; ctx.lineWidth = 1; ctx.setLineDash([3, 5]);
+      ctx.beginPath(); ctx.moveTo(P.l, toY(th[0])); ctx.lineTo(P.l + gW, toY(th[0])); ctx.stroke();
+      ctx.fillStyle = th[1] + '99'; ctx.font = '8px monospace'; ctx.textAlign = 'right';
       ctx.fillText(th[2], P.l + gW, toY(th[0]) - 3);
     });
-    ctx.setLineDash([]);
-    ctx.textAlign = 'left';
+    ctx.setLineDash([]); ctx.textAlign = 'left';
 
-    // Y axis labels
     [36, baselineCo2, l1Threshold, l2Threshold, 68].forEach(v => {
-      ctx.fillStyle = '#374151';
-      ctx.font = '8px monospace';
-      ctx.textAlign = 'right';
+      ctx.fillStyle = '#64748B'; ctx.font = '8px monospace'; ctx.textAlign = 'right';
       ctx.fillText(v, P.l - 3, toY(v) + 3);
     });
     ctx.textAlign = 'left';
 
-    // Collect all points up to current beat
     const allPts = [];
     for (let b = 0; b <= this.currentBeat; b++) {
-      (this.beats[b].graphPts || [this.beats[b].co2]).forEach(v => {
-        allPts.push(v);
-      });
+      (this.beats[b].graphPts || [this.beats[b].co2]).forEach(v => allPts.push(v));
     }
     if (allPts.length < 2) return;
 
-    // Draw coloured line segments based on thresholds
     for (let i = 1; i < allPts.length; i++) {
       const v = allPts[i];
-      const segCol = v >= l2Threshold ? '#EF4444'
-                   : v >= l1Threshold ? '#EAB308'
-                   : v >= 44 ? '#F59E0B'
-                   : '#22C55E';
-      ctx.strokeStyle = segCol;
-      ctx.lineWidth = 2.5;
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(toX(i - 1, allPts.length), toY(allPts[i - 1]));
-      ctx.lineTo(toX(i, allPts.length), toY(v));
-      ctx.stroke();
+      ctx.strokeStyle = v >= l2Threshold ? '#EF4444' : v >= l1Threshold ? '#EAB308' : v >= 44 ? '#F59E0B' : '#22C55E';
+      ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(toX(i - 1, allPts.length), toY(allPts[i - 1])); ctx.lineTo(toX(i, allPts.length), toY(v)); ctx.stroke();
     }
-
-    // End dot
-    const lastV = allPts[allPts.length - 1];
-    const lastX = toX(allPts.length - 1, allPts.length);
-    const lastY = toY(lastV);
-    ctx.fillStyle = beat.statusColor;
-    ctx.beginPath();
-    ctx.arc(lastX, lastY, 5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = beat.statusColor;
-    ctx.font = 'bold 9px monospace';
-    ctx.fillText(`${lastV} mmHg`, lastX - 32, lastY - 8);
-
-    // X axis time labels
-    const xLabels = ['2:00', '2:11', '2:14', '2:26', '2:47', '2:55'];
-    const xRatios = [0, 0.18, 0.26, 0.46, 0.70, 1.0];
-    ctx.fillStyle = '#374151';
-    ctx.font = '8px monospace';
-    ctx.textAlign = 'center';
-    xLabels.forEach((lbl, i) => {
-      ctx.fillText(lbl, P.l + xRatios[i] * gW, H - 4);
-    });
-    ctx.textAlign = 'left';
   },
 
   rrect(ctx, x, y, w, h, r) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x + r, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
   },
 
   startAnim() {
@@ -793,32 +948,21 @@ export const PW_DEMO = {
       if (!this.animRunning) return;
       this.animT += 0.04;
       this.drawDevice();
-      requestAnimationFrame(loop);
+      if (!prefersReducedMotion) requestAnimationFrame(loop);
     };
-    requestAnimationFrame(loop);
+    loop();
   },
 
   startAutoPlay() {
     const section = document.getElementById('demo-section');
     if (!section || !('IntersectionObserver' in window)) return;
-
-    let interval = null;
     const obs = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
-        if (!interval) {
-          interval = setInterval(() => {
-            this.currentBeat = (this.currentBeat + 1) % this.beats.length;
-            this.update();
-            this.buildTimeline();
-          }, 3000);
-        }
+        if (this.isPlaying && !this.playInterval) this.startTimer();
       } else {
-        if (interval) {
-          clearInterval(interval);
-          interval = null;
-        }
+        this.stopTimer();
       }
-    }, { threshold: 0.3 });
+    }, { threshold: 0.25 });
     obs.observe(section);
   },
 
@@ -830,348 +974,17 @@ export const PW_DEMO = {
 };
 
 window.PW_DEMO = PW_DEMO;
-if (document.readyState === 'complete' || document.readyState === 'interactive') {
-  PW_DEMO.init();
-}
 
 // --- REVEAL ANIMATIONS ---
 function initRevealAnimations() {
-    const revealElements = document.querySelectorAll('section > .container > div, .glass-card');
-    revealElements.forEach(el => {
+    if (prefersReducedMotion) return;
+    document.querySelectorAll('section > .container > div, .glass-card').forEach(el => {
         gsap.from(el, {
-            y: 30,
+            y: 24,
             opacity: 0,
-            duration: 1,
+            duration: 0.8,
             ease: "power2.out",
-            scrollTrigger: {
-                trigger: el,
-                start: "top 85%"
-            }
+            scrollTrigger: { trigger: el, start: "top 88%" }
         });
     });
-
-    gsap.from('.chain-item', {
-        scale: 0.8,
-        opacity: 0,
-        stagger: 0.2,
-        duration: 0.8,
-        scrollTrigger: {
-            trigger: '.chain-sequence',
-            start: "top 70%"
-        }
-    });
 }
-
-(function initHeroCounters() {
-  // Verified Indian & global epidemiology counter definitions
-  const COUNTER_DEFS = [
-    {
-      selector: '.impact-number:nth-child(1)',
-      target: 55,
-      format: function(v) { return v + '.3M'; }
-    },
-    {
-      selector: '.impact-number:nth-child(2)', 
-      target: 840,
-      format: function(v) { 
-        return (v / 100).toFixed(1) + ' Lakh'; 
-      }
-    },
-    {
-      selector: '.impact-number:nth-child(3)',
-      target: 0,
-      format: function(v) { return 'Zero'; }
-    },
-    {
-      selector: '.impact-number:nth-child(4)',
-      target: 44,
-      format: function(v) { return v + ' min'; }
-    }
-  ];
-
-  // Also try by index on all .impact-number elements
-  function runCounters() {
-    const allCounters = document.querySelectorAll(
-      '.impact-number'
-    );
-    
-    if (allCounters.length === 0) {
-      console.warn('No .impact-number elements found');
-      return;
-    }
-
-    const DURATION = 2000; // 2 seconds
-
-    allCounters.forEach(function(el, index) {
-      var def = COUNTER_DEFS[index];
-      if (!def) return;
-      
-      var target = def.target;
-      var format = def.format;
-      
-      // Show zero first
-      el.textContent = format(0);
-      
-      if (target === 0) return; // stays at 0
-      
-      var startTime = null;
-      
-      function animate(timestamp) {
-        if (!startTime) startTime = timestamp;
-        var elapsed = timestamp - startTime;
-        var rawProgress = Math.min(elapsed / DURATION, 1);
-        
-        // Ease out cubic
-        var progress = 1 - Math.pow(1 - rawProgress, 3);
-        var current = Math.round(progress * target);
-        
-        el.textContent = format(current);
-        
-        if (rawProgress < 1) {
-          requestAnimationFrame(animate);
-        } else {
-          el.textContent = format(target);
-        }
-      }
-      
-      requestAnimationFrame(animate);
-    });
-  }
-
-  // Method 1: IntersectionObserver
-  var strip = document.getElementById('impact-strip');
-  
-  if (strip && 'IntersectionObserver' in window) {
-    var hasRun = false;
-    var obs = new IntersectionObserver(function(entries) {
-      if (entries[0].isIntersecting && !hasRun) {
-        hasRun = true;
-        setTimeout(runCounters, 150);
-        obs.disconnect();
-      }
-    }, { threshold: 0.1 });
-    obs.observe(strip);
-  }
-  
-  // Method 2: Fallback timer — always runs after 1.2s
-  setTimeout(function() {
-    var allCounters = document.querySelectorAll(
-      '.impact-number'
-    );
-    // Check if any still show zero
-    var anyZero = false;
-    allCounters.forEach(function(el) {
-      if (el.textContent === '0M' || 
-          el.textContent === '$0' || 
-          el.textContent === '0min') {
-        anyZero = true;
-      }
-    });
-    if (anyZero) runCounters();
-  }, 1200);
-  
-  // Method 3: On scroll — if user scrolls before timer
-  var scrollRan = false;
-  window.addEventListener('scroll', function() {
-    if (scrollRan) return;
-    scrollRan = true;
-    setTimeout(runCounters, 100);
-  }, { once: true, passive: true });
-
-
-// --- HERO DEVICE RENDERING ---
-function drawHeroDevice(t) {
-  var canvas = document.getElementById('hero-device-canvas');
-  if (!canvas) return;
-  var ctx = canvas.getContext('2d');
-  var W = canvas.width, H = canvas.height;
-  
-  ctx.clearRect(0, 0, W, H);
-  
-  // Device dimensions — centred
-  var dW = 280, dH = 160;
-  var dX = (W - dW) / 2;
-  var dY = (H - dH) / 2;
-  var r  = 18; // corner radius
-  
-  // Shadow / depth layer
-  ctx.shadowColor = 'rgba(0,200,150,0.25)';
-  ctx.shadowBlur  = 40;
-  ctx.shadowOffsetY = 8;
-  
-  // Device body — off-white medical plastic
-  var bodyGrad = ctx.createLinearGradient(dX, dY, dX, dY+dH);
-  bodyGrad.addColorStop(0,   '#F5F5F3');
-  bodyGrad.addColorStop(0.5, '#EDEDEB');
-  bodyGrad.addColorStop(1,   '#D8D8D6');
-  ctx.fillStyle = bodyGrad;
-  rrectHero(ctx, dX, dY, dW, dH, r);
-  ctx.fill();
-  ctx.shadowColor = 'transparent';
-  ctx.shadowBlur  = 0;
-  ctx.shadowOffsetY = 0;
-  
-  // Teal edge highlight (top)
-  ctx.strokeStyle = '#00C896';
-  ctx.lineWidth   = 3;
-  rrectHero(ctx, dX, dY, dW, dH, r);
-  ctx.stroke();
-  
-  // Side depth (3D bevel effect)
-  ctx.fillStyle = '#BFBFBD';
-  rrectHero(ctx, dX+2, dY+dH-6, dW-4, 6, 3);
-  ctx.fill();
-  
-  // Surface texture line (subtle)
-  ctx.strokeStyle = 'rgba(0,0,0,0.06)';
-  ctx.lineWidth   = 1;
-  ctx.beginPath();
-  ctx.moveTo(dX+20, dY+dH*0.42);
-  ctx.lineTo(dX+dW-20, dY+dH*0.42);
-  ctx.stroke();
-  
-  // OLED screen area
-  var sX = dX+55, sY = dY+22;
-  var sW = dW-90, sH = dH-44;
-  
-  // Screen bezel (dark inset)
-  ctx.fillStyle = '#0A0F18';
-  rrectHero(ctx, sX-2, sY-2, sW+4, sH+4, 6);
-  ctx.fill();
-  
-  // Screen surface
-  ctx.fillStyle = '#050B15';
-  rrectHero(ctx, sX, sY, sW, sH, 5);
-  ctx.fill();
-  
-  // Screen content — animated based on time
-  drawDeviceScreen(ctx, sX, sY, sW, sH, t);
-  
-  // Sensor dot (left of screen)
-  var dotX = dX + 30, dotY = dY + dH/2;
-  
-  // Sensor housing
-  ctx.fillStyle = '#2A3040';
-  ctx.beginPath();
-  ctx.arc(dotX, dotY, 11, 0, Math.PI*2);
-  ctx.fill();
-  
-  // Sensor inner
-  var pulse = 0.5 + Math.sin(t*2.2)*0.5;
-  var sg = ctx.createRadialGradient(dotX, dotY, 0, dotX, dotY, 9);
-  sg.addColorStop(0, 'rgba(0,200,150,' + (0.7+pulse*0.3) + ')');
-  sg.addColorStop(1, 'rgba(0,100,80,0.3)');
-  ctx.fillStyle = sg;
-  ctx.beginPath();
-  ctx.arc(dotX, dotY, 9, 0, Math.PI*2);
-  ctx.fill();
-  
-  // USB-C port (bottom centre)
-  ctx.fillStyle = '#CCCCCA';
-  rrectHero(ctx, dX+dW/2-12, dY+dH-8, 24, 5, 2);
-  ctx.fill();
-  ctx.fillStyle = '#AAAAAA';
-  rrectHero(ctx, dX+dW/2-8, dY+dH-7, 16, 3, 1);
-  ctx.fill();
-  
-  // Annotation dots — floating labels
-  var annots = [
-    { x: dX+55,     y: dY+10, label: 'MEMS Mic',   side:'above' },
-    { x: dX+dW-20,  y: dY+40, label: 'CO₂ Sensor', side:'right' },
-    { x: dX+dW-10,  y: dY+dH-20, label: 'BLE 5.0', side:'right'},
-  ];
-  
-  annots.forEach(function(ann) {
-    var ao = 0.5 + Math.sin(t*1.3 + ann.x)*0.5;
-    
-    // Dot
-    ctx.fillStyle = 'rgba(0,200,150,' + (0.7+ao*0.3) + ')';
-    ctx.beginPath();
-    ctx.arc(ann.x, ann.y, 4, 0, Math.PI*2);
-    ctx.fill();
-    
-    // Line + label
-    ctx.strokeStyle = 'rgba(0,200,150,' + (0.4+ao*0.2) + ')';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3,4]);
-    ctx.beginPath();
-    if (ann.side === 'above') {
-      ctx.moveTo(ann.x, ann.y);
-      ctx.lineTo(ann.x, ann.y - 28);
-    } else {
-      ctx.moveTo(ann.x, ann.y);
-      ctx.lineTo(ann.x + 30, ann.y);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
-    
-    ctx.fillStyle = 'rgba(0,200,150,' + (0.7+ao*0.3) + ')';
-    ctx.font = '9px monospace';
-    ctx.textAlign = ann.side === 'right' ? 'left' : 'center';
-    if (ann.side === 'above') {
-      ctx.fillText(ann.label, ann.x, ann.y - 32);
-    } else {
-      ctx.fillText(ann.label, ann.x + 34, ann.y + 3);
-    }
-    ctx.textAlign = 'left';
-  });
-}
-
-function drawDeviceScreen(ctx, x, y, w, h, t) {
-  var cx = x + w/2;
-  var cy = y + h/2;
-  
-  // Scanline effect
-  for (var sy = y; sy < y+h; sy += 3) {
-    ctx.fillStyle = 'rgba(0,200,150,0.012)';
-    ctx.fillRect(x, sy, w, 1);
-  }
-  
-  // Status dot — green pulse
-  var pulse = 0.5 + Math.sin(t*2.1)*0.5;
-  var dotGlow = ctx.createRadialGradient(x+22, cy, 0, x+22, cy, 14+pulse*4);
-  dotGlow.addColorStop(0, 'rgba(34,197,94,' + (0.85+pulse*0.15) + ')');
-  dotGlow.addColorStop(1, 'rgba(34,197,94,0)');
-  ctx.fillStyle = dotGlow;
-  ctx.beginPath();
-  ctx.arc(x+22, cy, 16+pulse*4, 0, Math.PI*2);
-  ctx.fill();
-  
-  // Text content
-  ctx.fillStyle = '#22C55E';
-  ctx.font = 'bold 12px monospace';
-  ctx.textAlign = 'left';
-  ctx.fillText('NORMAL', x+44, cy-9);
-  
-  ctx.font = '9px monospace';
-  ctx.fillStyle = '#166534';
-  ctx.fillText('CO\u2082: 42 mmHg', x+44, cy+5);
-  ctx.fillText('AIRWAYS: CLEAR', x+44, cy+18);
-  ctx.fillText('LAYER 0: SILENT', x+44, cy+31);
-  ctx.textAlign = 'left';
-}
-
-function rrectHero(ctx, x, y, w, h, r) {
-  ctx.beginPath();
-  ctx.moveTo(x+r, y);
-  ctx.lineTo(x+w-r, y);
-  ctx.quadraticCurveTo(x+w, y, x+w, y+r);
-  ctx.lineTo(x+w, y+h-r);
-  ctx.quadraticCurveTo(x+w, y+h, x+w-r, y+h);
-  ctx.lineTo(x+r, y+h);
-  ctx.quadraticCurveTo(x, y+h, x, y+h-r);
-  ctx.lineTo(x, y+r);
-  ctx.quadraticCurveTo(x, y, x+r, y);
-  ctx.closePath();
-}
-
-// Start the hero device animation loop
-var heroT = 0;
-function heroDeviceLoop() {
-  heroT += 0.035;
-  drawHeroDevice(heroT);
-  requestAnimationFrame(heroDeviceLoop);
-}
-heroDeviceLoop();
-
-})();

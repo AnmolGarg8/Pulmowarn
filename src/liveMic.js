@@ -66,6 +66,13 @@ export class LiveMicEngine {
       });
     }
 
+    // Populate threshold labels dynamically from src/core/config.js
+    const ratioPct = Math.round(CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD * 100);
+    const normalLbl = document.getElementById('live-mic-normal-label');
+    const threshLbl = document.getElementById('live-mic-threshold-label');
+    if (normalLbl) normalLbl.textContent = `Normal (<${ratioPct}%)`;
+    if (threshLbl) threshLbl.textContent = `Alert Threshold (${ratioPct}% / ${CONFIG.ACOUSTIC.ENERGY_RATIO_THRESHOLD})`;
+
     // Render initial idle canvas
     this.renderIdleCanvas();
   }
