@@ -35,7 +35,7 @@ export class LiveMicEngine {
     this.sustainedBadge = null;
   }
 
-  init(containerId = 'live-mic-section') {
+  init(containerId = 'live-mic-section', { attachStartListener = true } = {}) {
     const container = document.getElementById(containerId);
     if (!container) return;
 
@@ -53,7 +53,7 @@ export class LiveMicEngine {
     this.confidenceBar = document.getElementById('live-mic-conf-bar');
     this.sustainedBadge = document.getElementById('live-mic-alert-badge');
 
-    if (this.startBtn) {
+    if (this.startBtn && attachStartListener) {
       this.startBtn.addEventListener('click', () => this.toggle());
     }
 

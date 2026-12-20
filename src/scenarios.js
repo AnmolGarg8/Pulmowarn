@@ -103,7 +103,7 @@ export const SCENARIOS = [
       },
       {
         time: '2:30 AM',
-        title: 'Airway clear — Crisis averted at ₹0 cost',
+        title: 'Airway clear — No hospital visit in this simulated scenario',
         desc: 'CO₂ never exceeded normal limits. Crisis prevented at home before hypercapnic decompensation began.',
         co2: 42.0,
         rhonchiRatio: 0.12,

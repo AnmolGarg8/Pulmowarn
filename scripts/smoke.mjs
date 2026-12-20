@@ -46,19 +46,18 @@ let failed = false;
 let browser;
 
 try {
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({
+    headless: true,
+    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+  });
 
+  // 1. Mobile + Tablet layout & console-error checks
   for (const vp of viewports) {
     const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await context.newPage();
     const consoleErrors = [];
     page.on('console', msg => {
-      if (msg.type() === 'error') {
-        const text = msg.text();
-        // Ignore optional missing bench photo 404s (intentionally placeholder-guarded)
-        if (text.includes('bench-photo-')) return;
-        consoleErrors.push(text);
-      }
+      if (msg.type() === 'error') consoleErrors.push(msg.text());
     });
     page.on('pageerror', err => consoleErrors.push(err.message));
 
@@ -81,16 +80,7 @@ try {
     if (metrics.overflow) {
       failed = true;
       console.error(`  FAIL: Horizontal overflow detected at ${vp.name}!`);
-      const offenders = await page.evaluate(() => {
-        const vw = window.innerWidth;
-        return [...document.querySelectorAll('*')]
-          .map(el => ({ tag: el.tagName, id: el.id, cls: String(el.className).slice(0, 40), right: Math.round(el.getBoundingClientRect().right) }))
-          .filter(x => x.right > vw + 1)
-          .slice(0, 10);
-      });
-      console.error('  Top overflowing elements:', offenders);
     }
-
     if (consoleErrors.length > 0) {
       failed = true;
       console.error(`  FAIL: Console errors at ${vp.name}:`, consoleErrors);
@@ -98,12 +88,55 @@ try {
 
     await context.close();
   }
+
+  // 2. Desktop test: Three.js is NOT loaded before scrolling to Solution, AND
+  //    Live Mic delayed-chunk (1500ms) race-condition test
+  const micCtx = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    permissions: ['microphone'],
+  });
+  const micPage = await micCtx.newPage();
+  const threeRequestedEarly = [];
+  micPage.on('request', req => {
+    if (req.url().includes('three.module-')) {
+      threeRequestedEarly.push(req.url());
+    }
+  });
+
+  await micPage.route('**/assets/liveMic-*.js', async route => {
+    await new Promise(r => setTimeout(r, 1500));
+    await route.continue();
+  });
+
+  await micPage.goto(baseUrl, { waitUntil: 'networkidle' });
+  await micPage.waitForTimeout(400);
+
+  if (threeRequestedEarly.length > 0) {
+    failed = true;
+    console.error('  FAIL: three.module-*.js was requested before scrolling to Solution:', threeRequestedEarly);
+  } else {
+    console.log('[lazy-three] OK: three.module-*.js was NOT requested on initial homepage load.');
+  }
+
+  await micPage.locator('#live-mic-section').scrollIntoViewIfNeeded();
+  await micPage.waitForTimeout(300);
+  await micPage.locator('#live-mic-toggle-btn').click();
+  await micPage.waitForFunction(
+    () => (document.getElementById('live-mic-status-text')?.textContent || '').includes('Listening live'),
+    null,
+    { timeout: 6000 }
+  );
+  const micStatus = (await micPage.locator('#live-mic-status-text').textContent())?.trim();
+  console.log(`[live-mic-race] OK: status became "${micStatus}" after first click with 1500ms delayed chunk.`);
+
+  await micCtx.close();
+} catch (err) {
+  failed = true;
+  console.error('FAIL:', err);
 } finally {
   if (browser) await browser.close();
   server.close();
 }
 
-if (failed) {
-  process.exit(1);
-}
-console.log('OK: Playwright smoke checks passed with 0 horizontal overflow and 0 console errors.');
+if (failed) process.exit(1);
+console.log('OK: All Playwright smoke checks passed (overflow, console errors, lazy Three.js, Live Mic race).');

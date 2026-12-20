@@ -204,12 +204,12 @@ stateDiagram-v2
 | **Acoustic Sensor** | Knowles SPH0645LM4H or TDK ICS-43434 MEMS | 50 Hz – 1000 Hz, I2S Digital output, 65 dBA SNR | Captures bronchial rhonchi (100–300 Hz) with direct skin contact coupling while resisting airborne noise. |
 | **CO₂ Sensing Engine** | Solid-state NDIR / transcutaneous optical module | 20 – 100 mmHg dynamic range, ±2 mmHg resolution | Tracks cutaneous capillary $P_{\text{tc}}\text{CO}_2$ equilibrium without arterial blood draws. |
 | **Motion & Artefact IMU**| STMicroelectronics LIS2DW12 3-axis accelerometer | Low-power mode (3 µA @ 12.5 Hz ODR) | Detects body rolling, chest motion, and vocal cords vibration to gate out speech and movement artefacts. |
-| **Microcontroller (MCU)**| Nordic Semiconductor nRF5340 / STM32WB55 (ARM Cortex-M4) | 64 MHz, DSP FPU instruction set, < 8 mW active | Executes on-device Goertzel/FFT band energy ratios and Kalman filtering without cloud dependency. |
+| **Microcontroller (MCU)**| Low-power MCU (target: ARM Cortex-M4 class) | 64 MHz, DSP FPU instruction set, < 8 mW active | Executes on-device Goertzel/FFT band energy ratios and Kalman filtering without cloud dependency. |
 | **Wireless Interface** | Bluetooth 5.2 Low Energy (integrated) | 2.4 GHz, +4 dBm TX power, range 15m | Low duty-cycle packet transmission to bedside phone/hub. |
 | **Local Display** | 0.96-inch Monochrome PMOLED (SSD1306) | 128 × 64 pixels, SPI interface, < 15 mA @ full white | Instant bedside visual instructions in vernacular languages (English / Hindi). |
 | **Haptic Actuator** | Linear Resonant Actuator (LRA) 10 mm | 170 Hz resonant frequency, 1.5 G peak acceleration | Gentle tactile alert capable of waking patient without disturbing household. |
 | **Audio Buzzer** | Miniature SMD Piezoelectric Buzzer | 85 dB @ 10 cm, 2.7 kHz resonant frequency | Fail-safe loud acoustic alarm reserved exclusively for Layer 2 emergency escalation. |
-| **Power Source** | Medical-grade Li-Polymer Rechargeable Cell | 3.7 V, 1400 mAh, Qi wireless charging | Provides > 24 hours of continuous multi-sensor operation between charges. |
+| **Power Source** | Medical-grade Li-Polymer Rechargeable Cell | 3.7 V, 1400 mAh, USB-C charging | Provides > 24 hours of continuous multi-sensor operation between charges. |
 | **Enclosure** | Biocompatible Medical Silicone & Polycarbonate (IP67) | Weight: ~48g, Dimensions: 62 × 42 × 12 mm | Hypoallergenic adhesive patch worn over the manubrium sterni / upper anterior chest. |
 
 ---

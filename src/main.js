@@ -1,4 +1,3 @@
-import * as THREE from 'three';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ImpactEstimator } from './impactEstimator.js';
@@ -84,32 +83,37 @@ function initDynamicConfigAndSimValues() {
   });
 }
 
-// Lazy-init the live microphone panel only when scrolled near or clicked
+// Lazy-init the live microphone panel with a single in-flight promise (no race / double-toggle)
 function initLazyLiveMic() {
-  let loaded = false;
-  const loadMic = async () => {
-    if (loaded) return;
-    loaded = true;
-    try {
-      const { LiveMicEngine } = await import('./liveMic.js');
-      const micEngine = new LiveMicEngine();
-      micEngine.init('live-mic-section');
-      window.PW_LIVE_MIC = micEngine;
-    } catch (e) {
-      console.warn('Lazy live-mic init failed:', e);
+  let loadPromise = null;
+  const loadMic = () => {
+    if (!loadPromise) {
+      loadPromise = import('./liveMic.js')
+        .then(({ LiveMicEngine }) => {
+          const micEngine = new LiveMicEngine();
+          // Main owns the single click handler on #live-mic-toggle-btn to prevent double-toggling
+          micEngine.init('live-mic-section', { attachStartListener: false });
+          window.PW_LIVE_MIC = micEngine;
+          return micEngine;
+        })
+        .catch(e => {
+          loadPromise = null;
+          console.warn('Lazy live-mic init failed:', e);
+          return null;
+        });
     }
+    return loadPromise;
   };
 
   const section = document.getElementById('live-mic-section');
   const startBtn = document.getElementById('live-mic-toggle-btn');
   if (startBtn) {
-    startBtn.addEventListener('click', () => {
-      if (!loaded) {
-        loadMic().then(() => {
-          if (window.PW_LIVE_MIC) window.PW_LIVE_MIC.start();
-        });
-      }
-    }, { once: true });
+    startBtn.addEventListener('click', async () => {
+      const micEngine = await loadMic();
+      if (!micEngine) return;
+      if (micEngine.isRunning) micEngine.stop();
+      else await micEngine.start();
+    });
   }
   if (section && 'IntersectionObserver' in window) {
     const obs = new IntersectionObserver(entries => {
@@ -163,41 +167,57 @@ function initBenchPhotoFallbacks() {
 }
 
 function initAccessibilityAndI18n() {
+  const safeGet = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+  const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
   const langBtn = document.getElementById('lang-toggle-btn');
+  const applyLang = (lang) => {
+    setLanguage(lang);
+    if (langBtn) langBtn.textContent = lang === 'en' ? '🇮🇳 हिंदी' : '🇬🇧 English';
+    if (window.PW_DEMO) window.PW_DEMO.update();
+    safeSet('pw_lang', lang);
+  };
+  const savedLang = safeGet('pw_lang');
+  if (savedLang === 'hi' || savedLang === 'en') applyLang(savedLang);
   if (langBtn) {
     langBtn.addEventListener('click', () => {
-      const next = getLanguage() === 'en' ? 'hi' : 'en';
-      setLanguage(next);
-      langBtn.textContent = next === 'en' ? '🇮🇳 हिंदी' : '🇬🇧 English';
-      if (window.PW_DEMO) window.PW_DEMO.update();
+      applyLang(getLanguage() === 'en' ? 'hi' : 'en');
     });
   }
 
   const textBtn = document.getElementById('a11y-large-text');
+  const applyTextSize = (large) => {
+    if (large) {
+      document.documentElement.setAttribute('data-text-size', 'large');
+      if (textBtn) textBtn.classList.add('active');
+    } else {
+      document.documentElement.removeAttribute('data-text-size');
+      if (textBtn) textBtn.classList.remove('active');
+    }
+    safeSet('pw_text_size', large ? 'large' : 'normal');
+  };
+  if (safeGet('pw_text_size') === 'large') applyTextSize(true);
   if (textBtn) {
     textBtn.addEventListener('click', () => {
-      const isLarge = document.documentElement.getAttribute('data-text-size') === 'large';
-      if (isLarge) {
-        document.documentElement.removeAttribute('data-text-size');
-        textBtn.classList.remove('active');
-      } else {
-        document.documentElement.setAttribute('data-text-size', 'large');
-        textBtn.classList.add('active');
-      }
+      applyTextSize(document.documentElement.getAttribute('data-text-size') !== 'large');
     });
   }
 
   const contrastBtn = document.getElementById('a11y-high-contrast');
+  const applyContrast = (high) => {
+    if (high) {
+      document.documentElement.setAttribute('data-contrast', 'high');
+      if (contrastBtn) contrastBtn.classList.add('active');
+    } else {
+      document.documentElement.removeAttribute('data-contrast');
+      if (contrastBtn) contrastBtn.classList.remove('active');
+    }
+    safeSet('pw_contrast', high ? 'high' : 'normal');
+  };
+  if (safeGet('pw_contrast') === 'high') applyContrast(true);
   if (contrastBtn) {
     contrastBtn.addEventListener('click', () => {
-      const isHigh = document.documentElement.getAttribute('data-contrast') === 'high';
-      if (isHigh) {
-        document.documentElement.removeAttribute('data-contrast');
-        contrastBtn.classList.remove('active');
-      } else {
-        document.documentElement.setAttribute('data-contrast', 'high');
-        contrastBtn.classList.add('active');
-      }
+      applyContrast(document.documentElement.getAttribute('data-contrast') !== 'high');
     });
   }
 }
@@ -463,19 +483,54 @@ function initNavigation() {
   document.body.style.paddingTop = '64px';
 }
 
-// --- THREE.JS DEVICE RENDER ---
+// --- LAZY THREE.JS DEVICE RENDER (only loaded when scrolled into view) ---
+function draw2DFallbackDevice(canvas) {
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  const W = canvas.width || 320;
+  const H = canvas.height || 200;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0F172A';
+  ctx.strokeStyle = '#00C896';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(W * 0.15, H * 0.2, W * 0.7, H * 0.6, 16);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#00C896';
+  ctx.font = 'bold 14px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText('PulmoWarn Patch', W / 2, H / 2 + 5);
+}
+
 function initThreeJS() {
-    const createDevice = (canvasId) => {
+    let threePromise = null;
+    const loadThree = () => {
+      if (!threePromise) threePromise = import('three');
+      return threePromise;
+    };
+
+    const createDevice = async (canvasId) => {
         const canvas = document.getElementById(canvasId);
-        if (!canvas) return;
+        if (!canvas || canvas.dataset.threeMounted) return;
+        canvas.dataset.threeMounted = '1';
         const width = canvas.clientWidth;
         const height = canvas.clientHeight;
         if (!width || !height) return;
+
+        let THREE;
+        try {
+          THREE = await loadThree();
+        } catch {
+          draw2DFallbackDevice(canvas);
+          return;
+        }
 
         let renderer;
         try {
           renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
         } catch {
+          draw2DFallbackDevice(canvas);
           return;
         }
         renderer.setSize(width, height, false);
@@ -535,8 +590,21 @@ function initThreeJS() {
         });
     };
 
-    createDevice('device-canvas-hero');
-    createDevice('solution-device-canvas');
+    ['device-canvas-hero', 'solution-device-canvas'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if ('IntersectionObserver' in window) {
+        const obs = new IntersectionObserver(entries => {
+          if (entries[0].isIntersecting) {
+            createDevice(id);
+            obs.disconnect();
+          }
+        }, { rootMargin: '0px' });
+        obs.observe(el);
+      } else {
+        createDevice(id);
+      }
+    });
 }
 
 // --- STICKY SCROLL & OLED ---
@@ -605,7 +673,10 @@ export const PW_DEMO = {
 
     for (let i = 0; i < 4; i++) {
       const tab = document.getElementById('scenario-tab-' + i);
-      if (tab) tab.classList.toggle('active', i === idx);
+      if (tab) {
+        tab.classList.toggle('active', i === idx);
+        tab.setAttribute('aria-selected', String(i === idx));
+      }
     }
 
     const sc = this.scenarios[idx];

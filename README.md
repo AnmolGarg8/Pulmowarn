@@ -156,7 +156,7 @@ Pulmowarn/
 │   ├── scenarios.js               # Clinical simulation scenarios & comparative models
 │   └── style.css                  # Production design system, responsive & a11y styles
 ├── tests/
-│   ├── core.test.js               # Comprehensive Vitest unit tests (24 test cases passing)
+│   ├── core.test.js               # Comprehensive Vitest unit tests (24 of 35 total passing)
 │   └── scenarios.test.js          # Scenario simulation verification tests
 ├── .gitignore                     # Clean environment ignores
 ├── CITATION.cff                   # Citation metadata
@@ -228,7 +228,7 @@ python scripts/rhonchi_detector.py data/sample/synthetic_rhonchi.wav
 ---
 
 ## 🧪 Testing & Algorithmic Verification
-The deterministic state machine and DSP algorithms in `src/core/` are verified through over 20 unit tests with [Vitest](https://vitest.dev/):
+The deterministic state machine, simulation scenarios, i18n coverage, and video timeline are verified through 35 automated tests with [Vitest](https://vitest.dev/):
 - **Baseline Calibration**: 30-minute baseline establishment and accelerated demo validation.
 - **Boundary Thresholds**: Exact transitions at $\ge 15\%$ (Layer 1) and $> 30\%$ (Layer 2).
 - **Temporal Persistence**: Rhonchi sustained $\ge 3$ consecutive minutes vs intermittent coughs.
