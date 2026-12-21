@@ -2,7 +2,7 @@
   <img src="public/assets/lungs.webp" width="285" alt="Illustration of the bronchial tree inside a pair of lungs">
 </p>
 
-<h1 align="center">PulmoWarn 2.0</h1>
+<h1 align="center">PulmoWarn 1.0</h1>
 
 <p align="center"><strong>Can a change in airway sound give an earlier warning than a rise in CO₂?</strong></p>
 
