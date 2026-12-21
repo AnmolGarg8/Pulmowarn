@@ -111,9 +111,9 @@ npm run preview
 | [lab.js](public/lab.js) | Web Audio, Web Serial and CSV export |
 | [model.js](public/model.js) · [pitch.js](public/pitch.js) | Rotatable lung and wearable illustrations, presentation controls |
 | [src/video/](src/video/) | Original concept animation |
-| [tests/](tests/) · [demo-tests.cjs](scripts/demo-tests.cjs) | Original project tests and 2.0 checks |
+| [tests/](tests/) · [demo-tests.cjs](scripts/demo-tests.cjs) | Original project tests and web demo checks |
 
-Vite copies `public/` unchanged. Preserve the deferred script order in `index.html` and update the cache version in [sw.js](public/sw.js) when changing cached files. The standalone HTML and ZIP are snapshots. The Vite build does not regenerate them.
+Vite copies `public/` unchanged. Preserve the deferred script order in `index.html` and update the cache version in [sw.js](public/sw.js) when changing cached files. Run `node scripts/build-downloads.mjs` to regenerate the standalone offline HTML and source ZIP snapshots.
 
 </details>
 

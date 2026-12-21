@@ -6,8 +6,9 @@ This document records the foundational biomedical literature, epidemiological st
 
 ## 1. Indian & Global Epidemiology of COPD
 
-1. **Sinha, D. N., et al. (2018)**. *The burden of chronic respiratory diseases and their heterogeneity across the states of India: the Global Burden of Disease Study 1990–2016*. **The Lancet Global Health**, 6(12), e1363–e1374.  
+1. **India State-Level Disease Burden Initiative CRD Collaborators (2018)**. *The burden of chronic respiratory diseases and their heterogeneity across the states of India: the Global Burden of Disease Study 1990–2016*. **The Lancet Global Health**, 6(12), e1363–e1374.  
    - **DOI**: [10.1016/S2214-109X(18)30409-1](https://doi.org/10.1016/S2214-109X(18)30409-1)  
+   - **PMID**: [30219316](https://pubmed.ncbi.nlm.nih.gov/30219316/)  
    - **Key Finding**: In 2016, there were 55.3 million individuals with COPD in India. India contributed 32.0% of the total global DALYs from chronic respiratory diseases. Crucially, 53.7% of COPD DALYs in India were attributable to ambient and household air pollution (compared to 25.4% attributable to tobacco smoking).
 
 2. **Salvi, S., et al. (2018)**. *Letter from India: Chronic Obstructive Pulmonary Disease*. **Respirology**, 23(1), 106–107.  

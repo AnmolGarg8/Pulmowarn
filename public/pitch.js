@@ -28,7 +28,7 @@ function pitch(){
   if(e.key==='ArrowRight')go(index+1);if(e.key==='ArrowLeft')go(index-1);
   if(e.code==='Space'&&!e.target.closest('button')){e.preventDefault();toggle()}
  };
- popup(`<div class="deck"><div class="spread"><div class="brand"><img width="34" src="${asset('assets/logo.svg')}" alt="">PulmoWarn</div><div class="row"><span id="count"></span>${keyBtn('full','full',t('Fullscreen','पूर्ण स्क्रीन'))}</div></div>
+ popup(`<div class="deck"><div class="spread"><div class="brand"><img width="34" src="${asset('assets/logo.svg')}" alt="">PulmoWarn</div><div class="row"><span id="count" aria-live="polite"></span>${keyBtn('full','full',t('Fullscreen','पूर्ण स्क्रीन'))}</div></div>
  <div id="slide"></div><div><progress id="path" value="0" max="90"></progress>
  <div class="spread"><div class="row">${keyBtn('rewind','reset',t('Restart','फिर शुरू करें'))}<button id="auto" class="btn small"></button></div>
  <div class="row"><button class="btn small" id="prev">${t('Previous','पिछला')}</button><button class="btn small primary" id="next">${t('Next','अगला')}</button></div></div></div></div>`,'pitch',()=>{

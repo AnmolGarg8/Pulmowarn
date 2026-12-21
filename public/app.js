@@ -39,7 +39,7 @@ function header(){
  $('lang').onclick=()=>{hi=!hi;try{localStorage.lang=hi?'hi':'en'}catch{}render()};
  $('theme').onclick=()=>{light=!light;try{localStorage.theme=light?'light':'dark'}catch{}palette()};
  palette();$('present').onclick=()=>pitch();
- one('footer').innerHTML=`<div class="wrap foot"><div><b>PulmoWarn 2.0</b> · Team Error Trackors · VIPS, New Delhi<br>${warning()}</div><div class="row" id="downloads"><a href="PulmoWarn-Offline.html" download="PulmoWarn-Offline.html">${icon('download',16)} ${t('Offline demo','ऑफ़लाइन डेमो')}</a><a href="PulmoWarn-Source.zip" download="PulmoWarn-Source.zip">${t('Standalone source ZIP','सोर्स ZIP')}</a><a target="_blank" rel="noopener" href="${repo}">GitHub</a><a href="${asset('LICENSE.txt')}" target="_blank">MIT</a><a href="mailto:anmol.garg@vips.edu">${t('Contact','संपर्क')}</a></div></div>`;
+ one('footer').innerHTML=`<div class="wrap foot"><div><b>PulmoWarn 1.0</b> · Team Error Trackors · VIPS, New Delhi<br>${warning()}</div><div class="row" id="downloads"><a href="PulmoWarn-Offline.html" download="PulmoWarn-Offline.html">${icon('download',16)} ${t('Offline demo','ऑफ़लाइन डेमो')}</a><a href="PulmoWarn-Source.zip" download="PulmoWarn-Source.zip">${t('Standalone source ZIP','सोर्स ZIP')}</a><a target="_blank" rel="noopener" href="${repo}">GitHub</a><a href="${asset('LICENSE.txt')}" target="_blank">MIT</a><a href="mailto:anmol.garg@vips.edu">${t('Contact','संपर्क')}</a></div></div>`;
 }
 function popup(html,cls='',cleanup=()=>{}){
  if(modal.open)closePopup();
@@ -50,7 +50,8 @@ function closePopup(){disposeModal();disposeModal=()=>{};modal.close();modal.inn
 modal.oncancel=e=>{e.preventDefault();closePopup()};
 modal.addEventListener('click',e=>{if(e.target===modal){const r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePopup()}});
 function download(name,rows){
- const blob=new Blob([rows.map(r=>r.join(',')).join('\r\n')],{type:'text/csv'});
+ const cell=v=>{const s=String(v??'');return /[",\r\n]/.test(s)?'"'+s.replaceAll('"','""')+'"':s};
+ const blob=new Blob([rows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
  const a=document.createElement('a');a.download=name+'.csv';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 function frame(canvas){
@@ -93,7 +94,8 @@ function home(){
  </div></section>`;
  $('model').onclick=()=>model(false);$('patch').onclick=()=>model(true);
  let active=!motion,time=0;
- $('pauseHome').onclick=()=>{active=!active;$('pauseHome').innerHTML=icon(active?'pause':'play')};
+ $('pauseHome').setAttribute('aria-pressed',!active);
+ $('pauseHome').onclick=()=>{active=!active;$('pauseHome').innerHTML=icon(active?'pause':'play');$('pauseHome').ariaLabel=$('pauseHome').title=active?t('Pause animation','एनीमेशन रोकें'):t('Play animation','एनीमेशन चलाएँ');$('pauseHome').setAttribute('aria-pressed',!active)};
  function draw(){wave($('acWave'),time);wave($('coWave'),time*.4,true);$('acVal').textContent=12+Math.round(Math.sin(time*2));$('coVal').textContent=(42+.2*Math.sin(time)).toFixed(1)}
  draw();document.fonts.ready.then(()=>{if(route==='home')draw()});
  const timer=setInterval(()=>{if(active&&scrollY<innerHeight&&!document.hidden&&!modal.open){time+=.012;draw()}},50);window.addEventListener('resize',draw);dispose=()=>{clearInterval(timer);window.removeEventListener('resize',draw)}
@@ -123,7 +125,7 @@ function research(){
 function render(){
  if(modal.open)closePopup();dispose();dispose=()=>{};document.documentElement.lang=hi?'hi':'en';
  const key=location.hash.slice(1),pages={home,simulation,lab,research};
- route=Object.hasOwn(pages,key)?key:'home';header();if(window.offlineAssets){all('#downloads [download]').forEach(a=>a.remove());one('#downloads a[href^="data:"]').setAttribute('download','LICENSE.txt')}pages[route]();scrollTo(0,0);main.focus({preventScroll:true});if(key==='pitch')pitch()
+ route=Object.hasOwn(pages,key)?key:'home';header();if(window.offlineAssets){all('#downloads [download]').forEach(a=>a.remove());one('#downloads a[href^="data:"]')?.setAttribute('download','LICENSE.txt')}pages[route]();scrollTo(0,0);main.focus({preventScroll:true});if(key==='pitch')pitch()
 }
 window.addEventListener('hashchange',render);
 window.addEventListener('DOMContentLoaded',render);

@@ -40,12 +40,12 @@ function lab(){
  }
  function reset(){
   total=0;rows=[];elapsed=0;trace=[];bars=[];mode='idle';$('progress').value=0;$('progressTime').textContent='0 / 8 s';
-  $('detect').textContent=t('No data yet','डेटा नहीं');$('v1').textContent=$('v2').textContent='—';status('');graph();ui()
+  $('detect').textContent=t('No data yet','डेटा नहीं');$('v1').textContent=$('v2').textContent='—';$('v1').style.opacity=$('v2').style.opacity='';status('');graph();ui()
  }
  async function halt(s=session){
   if(!s)return;
   if(s===session){session=null;mode='idle';ui();$('detect').textContent=t('Session stopped','सत्र रुका')}
-  clearInterval(s.timer);s.stream?.getTracks().forEach(track=>track.stop());s.audio?.pause();s.audio?.removeAttribute('src');s.ctx?.close().catch(()=>{});
+  clearInterval(s.timer);s.stream?.getTracks().forEach(track=>track.stop());if(s.audio){s.audio.pause();s.audio.removeAttribute('src');s.audio.load()}s.ctx?.close().catch(()=>{});
   try{await s.reader?.cancel()}catch{}
   try{s.reader?.releaseLock()}catch{}
   try{await s.port?.close()}catch{}
@@ -64,7 +64,7 @@ function lab(){
  }
  function record(r){rows.push(r);if(rows.length>18000)rows.splice(0,500);if(mode!=='active'){mode='active';ui()}}
  function values(a,hz,hold,label){
-  $('v1').textContent=a;$('v2').textContent=hz+' Hz';$('progress').value=hold;$('progressTime').textContent=(Math.floor(hold*10)/10).toFixed(1)+' / 8 s';
+  $('v1').style.opacity=$('v2').style.opacity='';$('v1').textContent=a;$('v2').textContent=hz+' Hz';$('progress').value=hold;$('progressTime').textContent=(Math.floor(hold*10)/10).toFixed(1)+' / 8 s';
   if($('detect').textContent!==label)$('detect').textContent=label;$('detect').style.color=hold>=8?'#f9aa37':'var(--green)';graph()
  }
  async function audio(s){
@@ -86,7 +86,7 @@ function lab(){
    an.getFloatFrequencyData(power);an.getFloatTimeDomainData(data);
    const rms=Math.sqrt(data.reduce((a,b)=>a+b*b,0)/data.length),metric=energy(power,binHz);
    bars=Array.from(power.slice(0,Math.ceil(1000/binHz)),v=>clamp((v+100)/100,0,1));
-   if(!src&&elapsed<3){room.push(rms);status(t('Measuring room noise…','शोर मापा जा रहा है…'));graph();return}
+   if(!src&&elapsed<3){room.push(rms);status(t('Measuring room noise…','शोर मापा जा रहा है…'));$('detect').textContent=t('Calibrating room noise…','शोर जाँच जारी…');graph();return}
    if(room.length){floor=Math.max(.0004,1.8*room.sort((a,b)=>a-b)[Math.floor(room.length*.85)]);room=[];status(t('Room check complete. Hum a steady low note.','जाँच पूरी। धीमे सुर में गुनगुनाएँ।'))}
    const hit=rms>floor&&metric.ratio>=.35;
    total=hit&&dt<.4?Math.min(8,total+dt):0;
@@ -95,11 +95,13 @@ function lab(){
   },80)
  }
  async function serial(s){
+  if(!navigator.serial)throw Object.assign(new Error('Web Serial unavailable'),{name:'NotSupportedError'});
   const port=await navigator.serial.requestPort();if(session!==s)return;s.port=port;await port.open({baudRate:115200});
   if(session!==s){await port.close();return}
+  s.opened=true;
   const reader=s.reader=port.readable.getReader(),dec=new TextDecoder();let buffer='',last=Date.now();
   status(t('Port open. Waiting for V4.1 data…','V4.1 डेटा की प्रतीक्षा…'));
-  s.timer=setInterval(()=>{if(Date.now()-last>3500&&mode==='active'){mode='waiting';ui();$('detect').textContent=t('Signal interrupted','संकेत रुका');status(t('No new frames. Check USB and the mic.','USB और माइक जाँचें।'))}},750);
+  s.timer=setInterval(()=>{if(Date.now()-last>3500&&mode==='active'){mode='waiting';ui();$('v1').style.opacity=$('v2').style.opacity='.45';$('detect').textContent=t('Signal interrupted (stale)','संकेत रुका (पुराना डेटा)');status(t('No new frames. Check USB and the mic.','USB और माइक जाँचें।'))}},750);
   while(session===s){
    const {value,done}=await reader.read();if(s!==session)return;if(done)break;buffer+=dec.decode(value,{stream:true});
    let lines=buffer.split(/\r?\n/);buffer=lines.pop().slice(-1024);
@@ -119,7 +121,9 @@ function lab(){
   if(session){halt();status('');return}
   reset();const s=session={};ui();
   try{if(src===2)await serial(s);else await audio(s)}catch(e){
-   if(session!==s)return;halt(s);status(src===2?t('No serial connection. Check browser support, port permission and that Serial Monitor is closed.','पोर्ट नहीं जुड़ा। अनुमति जाँचें और Serial Monitor बंद करें।'):src===0?t('Microphone unavailable. Allow access or select Sample audio.','माइक उपलब्ध नहीं। अनुमति दें या नमूना चुनें।'):t('Audio unavailable. Reopen the demo in a browser tab and try again.','क्लिप उपलब्ध नहीं। ब्राउज़र में दुबारा खोलें।'))
+   if(session!==s)return;halt(s);
+   const msg=src===2?(e?.name==='NotSupportedError'?t('Web Serial is unavailable in this browser. Use desktop Chrome/Edge or try Sample audio.','इस ब्राउज़र में Web Serial उपलब्ध नहीं है। Chrome/Edge या नमूना ध्वनि चुनें।'):s.opened?t('USB disconnected. Reconnect the cable and click Connect ESP32.','USB डिस्कनेक्ट हो गया। केबल फिर से जोड़ें।'):t('No serial connection. Check browser support, port permission and that Serial Monitor is closed.','पोर्ट नहीं जुड़ा। अनुमति जाँचें और Serial Monitor बंद करें।')):src===0?(e?.name==='NotAllowedError'||e?.name==='PermissionDeniedError'?t('Microphone permission denied. Allow mic access in browser settings or use Sample audio.','माइक की अनुमति नहीं मिली। अनुमति दें या नमूना ध्वनि चुनें।'):t('Microphone unavailable. Allow access or select Sample audio.','माइक उपलब्ध नहीं। अनुमति दें या नमूना चुनें।')):t('Audio unavailable. Reopen the demo in a browser tab and try again.','क्लिप उपलब्ध नहीं। ब्राउज़र में दुबारा खोलें।');
+   status(msg)
   }
  }
  $('start').onclick=start;$('fallback').onclick=()=>select(1);

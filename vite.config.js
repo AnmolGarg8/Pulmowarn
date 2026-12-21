@@ -23,8 +23,8 @@ export default defineConfig({
     target: 'esnext',
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        video: resolve(__dirname, 'video/index.html'),
+        main: resolve(import.meta.dirname, 'index.html'),
+        video: resolve(import.meta.dirname, 'video/index.html'),
       },
     },
   },

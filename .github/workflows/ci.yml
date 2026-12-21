@@ -29,7 +29,11 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
+      - name: Install Playwright Chromium
+        run: npx playwright install chromium
+
       - name: Verify the production files and local links
         run: |
           npm run smoke
           npm run check:links
+          npm run e2e

@@ -31,3 +31,29 @@ test('Impact formula includes programme costs',()=>{assert.equal(impact(100,1,10
 test('All demos use local data and licensed assets',()=>{
  for(const f of ['logo.svg','manrope.ttf','dev.ttf','OFL.txt','OFL-Dev.txt','lungs.webp','patch.webp','synthetic_normal_breath.wav','synthetic_rhonchi.wav','synthetic_speech_artefact.wav'])assert.ok(fs.statSync('public/assets/'+f).size>250);
 });
+test('Version consistency is locked to PulmoWarn 1.0 (1.0.0)',()=>{
+ const pkg=JSON.parse(readFileSync('package.json','utf8'));
+ const lock=JSON.parse(readFileSync('package-lock.json','utf8'));
+ assert.equal(pkg.version,'1.0.0');
+ assert.equal(lock.version,'1.0.0');
+ assert.equal(lock.packages[''].version,'1.0.0');
+ const app=readFileSync('public/app.js','utf8');
+ const sw=readFileSync('public/sw.js','utf8');
+ const readme=readFileSync('README.md','utf8');
+ const smoke=readFileSync('scripts/smoke.mjs','utf8');
+ assert.match(app,/PulmoWarn 1\.0/);
+ assert.doesNotMatch(app,/PulmoWarn 2\.0/);
+ assert.match(sw,/pulmowarn-demo-v1\.0\.0/);
+ assert.match(readme,/PulmoWarn 1\.0/);
+ assert.doesNotMatch(readme,/PulmoWarn 2\.0/);
+ assert.match(smoke,/PulmoWarn 1\.0/);
+});
+test('V4.1 serial parser rejects negative, short, and long frames',()=>{
+ const base='18000,demo,206,64,0.007,0.015,2.14,0.13,0.00000009,0.00000004,2.25,412.3,0.01,0.3,0,0.004,1,0.00000005,0.024,1,8000,AMBER,demo';
+ assert.equal(parseSerial(base.replace('0.007','-0.007')),null);
+ assert.equal(parseSerial(base+',extra'),null);
+ assert.equal(parseSerial(base.split(',').slice(0,22).join(',')),null);
+ assert.equal(parseSerial('# ERROR I2S read failed'),null);
+ assert.equal(parseSerial('# Keep room quiet'),null);
+ assert.equal(parseSerial(''),null);
+});

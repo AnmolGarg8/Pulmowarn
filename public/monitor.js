@@ -26,10 +26,11 @@ function simulation(){
  <p class="note">${t('Scripted events with interpolated readings. Dashed curves show the rest of the scenario. At 1×, one second represents one minute. Energy is the 100–300 Hz share of 50–1,000 Hz sound power.','घटनाएँ पूर्वनिर्धारित हैं। बिंदीदार रेखाएँ आगे का क्रम दिखाती हैं। 1× पर एक सेकंड एक मिनट है। ऊर्जा 50–1,000 Hz में 100–300 Hz की हिस्सेदारी है।')}</p></div>`;
  const end=()=>cases[id].at(-1)[0];
  function chart(){
-  const {ctx:c,w,h}=frame($('trend')),x=m=>32+m/end()*(w-66),y=(val,j)=>h-14-(h-28)*(j===0?val/100:(val-40)/25);
+  const {ctx:c,w,h}=frame($('trend')),x=m=>32+m/end()*(w-70),y=(val,j)=>h-14-(h-28)*(j===0?val/100:(val-40)/25);
   const style=getComputedStyle(document.body),col=name=>style.getPropertyValue('--'+name).trim();
   c.fillStyle=col('dim');c.strokeStyle=col('border');c.font='12px Manrope, Arial';c.textBaseline='middle';
-  for(let k=0;k<=5;k++){let v=y(k*20,0);c.fillText(k*20,0,v);c.fillText(40+k*5,w-22,v);c.beginPath();c.moveTo(x(0),v);c.lineTo(x(end()),v);c.stroke()}
+  for(let k=0;k<=5;k++){let v=y(k*20,0);c.textAlign='left';c.fillText(k*20,0,v);c.textAlign='right';c.fillText(40+k*5,w,v);c.beginPath();c.moveTo(x(0),v);c.lineTo(x(end()),v);c.stroke()}
+  c.textAlign='left';
   const coord=(m,j)=>{const s=sample(id,m);return y(j?s.co:s.level,j)};
   ['green','blue'].forEach((key,j)=>{
    c.strokeStyle=c.fillStyle=col(key);c.lineWidth=2.5;
@@ -66,7 +67,7 @@ function simulation(){
   $('lead').innerHTML=id>=2?`<strong>12 min</strong><br>${t('Simulated gap','काल्पनिक अंतर')}`:'';
   $('explain').textContent=id>=2?t('Acoustic alert at 2:14 AM · CO₂ alert at 2:26 AM','ध्वनि अलर्ट 2:14 AM · CO₂ अलर्ट 2:26 AM'):t('No CO₂ alert in this scenario.','इस स्थिति में CO₂ अलर्ट नहीं है।');play(true)
  }
- all('[data-case]').forEach((b,i)=>b.onclick=()=>select(i));$('toggle').onclick=()=>play(!playing);$('reset').onclick=()=>{minute=0;speed=1;all('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.speed==='1'));play(false)};
+ all('[data-case]').forEach((b,i)=>b.onclick=()=>select(i));$('toggle').onclick=()=>play(!playing);$('reset').onclick=()=>{minute=0;prev=-1;speed=1;all('[data-speed]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.speed==='1'));play(false)};
  $('seek').oninput=e=>{minute=+e.target.value;play(false)};
  all('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;all('[data-speed]').forEach(c=>c.setAttribute('aria-pressed',c===b))});
  $('anatomy').onclick=()=>{play(false);model(false,[2,3,4,7].includes(sample(id,minute).event))};

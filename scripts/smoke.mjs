@@ -14,4 +14,4 @@ assert.match(read('video/index.html'),/player-shell/);
 assert.match(read('app.js'),/\/video\//);
 assert.match(read('PulmoWarn-Offline.html'),/window.offlineAssets=/);
 assert.match(read('lab.js'),/baudRate:115200/);
-console.log('PulmoWarn 2.0 production files, script order, video, USB settings and offline bundle OK.');
+console.log('PulmoWarn 1.0 production files, script order, video, USB settings and offline bundle OK.');
