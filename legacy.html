@@ -1,0 +1,3147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PulmoWarn | Dual-Modal Respiratory Monitor (Hack for Social Cause 2027)</title>
+    
+    <!-- Clean SVG Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M12.5 6C8.5 6 5.5 9 5.5 13C5.5 18.5 11 23 13.5 24.5C14 24.8 14.5 24.5 14.5 24V9C14.5 7.3 13.6 6 12.5 6Z' fill='%2300C896'/%3E%3Cpath d='M19.5 6C23.5 6 26.5 9 26.5 13C26.5 18.5 21 23 18.5 24.5C18 24.8 17.5 24.5 17.5 24V9C17.5 7.3 18.4 6 19.5 6Z' fill='%2300C896'/%3E%3Cpath d='M7 16H11.5L13.5 11L15.5 21L17.5 13.5L19.5 17L21 16H25' stroke='%23FFFFFF' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+
+    <!-- Performance -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
+    
+    <link rel="stylesheet" href="./src/style.css">
+
+    <!-- SEO -->
+    <meta name="description" content="PulmoWarn — Dual-modal wearable patch monitoring airway sputum and blood CO2 simultaneously. In our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.">
+
+    <!-- Open Graph for sharing -->
+    <meta property="og:title" content="PulmoWarn | Dual-Modal Early Respiratory Deterioration Monitor">
+    <meta property="og:description" content="In our simulated scenario, the first alert comes 12 minutes before a CO2-only device would alert.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pulmocare-flame.vercel.app">
+
+    <!-- Twitter card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="PulmoWarn — Wearable Respiratory Monitor">
+<style>.bmc-h3{font-family:var(--font-display);font-size:13px;color:#00C896;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:8px;} #alerts h2,#research h2,#problem-section h2,#solution-section h2{font-size:clamp(32px,4.5vw,56px);letter-spacing:-0.03em;line-height:1.05;}</style>
+</head>
+<body>
+    <div id="scroll-progress" style="
+      position:fixed;top:0;left:0;
+      height:2px;width:0%;
+      background:linear-gradient(90deg,#00C896,#22C55E);
+      z-index:9999;
+      transition:width 0.08s linear;
+      box-shadow:0 0 8px rgba(0,200,150,0.5);
+    "></div>
+    <nav id="main-nav" aria-label="Main Navigation">
+      <div id="nav-inner" style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:1240px;margin:0 auto;padding:0 20px;">
+        
+        <!-- Logo -->
+        <a href="#" id="nav-logo" aria-label="PulmoWarn Home">
+          <div id="nav-logo-mark">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="lung-left" x1="5" y1="6" x2="14.5" y2="24.5" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00C896" />
+                  <stop offset="100%" stop-color="#0055AA" />
+                </linearGradient>
+                <linearGradient id="lung-right" x1="27" y1="6" x2="17.5" y2="24.5" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#00C896" />
+                  <stop offset="100%" stop-color="#0055AA" />
+                </linearGradient>
+                <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="1.5" result="blur" />
+                  <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                </filter>
+              </defs>
+              <path d="M12.5 6C8.5 6 5.5 9 5.5 13C5.5 18.5 11 23 13.5 24.5C14 24.8 14.5 24.5 14.5 24V9C14.5 7.3 13.6 6 12.5 6Z" fill="url(#lung-left)" opacity="0.85" />
+              <path d="M19.5 6C23.5 6 26.5 9 26.5 13C26.5 18.5 21 23 18.5 24.5C18 24.8 17.5 24.5 17.5 24V9C17.5 7.3 18.4 6 19.5 6Z" fill="url(#lung-right)" opacity="0.85" />
+              <path d="M16 4V9" stroke="#00C896" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+              <path d="M7 16H11.5L13.5 11L15.5 21L17.5 13.5L19.5 17L21 16H25" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+            </svg>
+          </div>
+          <span id="nav-logo-text">PulmoWarn</span>
+        </a>
+        
+        <!-- Centre links -->
+        <div id="nav-links" style="display:flex;align-items:center;gap:12px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;">
+          <a href="#problem-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navProblem">Problem</a>
+          <a href="#solution-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navSolution">Solution</a>
+          <a href="#live-mic-section" class="nav-link" style="white-space:nowrap;font-size:13px;color:#00C896;" data-i18n="navLiveMic">Live Mic</a>
+          <a href="#demo-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navDemo">Demo</a>
+          <a href="#bench-prototype" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navBench">Bench PoC</a>
+          <a href="#business-model" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navBusiness">Business</a>
+          <a href="#research-section" class="nav-link" style="white-space:nowrap;font-size:13px;" data-i18n="navRoadmap">Roadmap</a>
+          <a href="#pitch" id="nav-pitch-link" class="nav-link" style="white-space:nowrap;font-size:13px;color:#F59E0B;" data-i18n="navPitch">Pitch Mode</a>
+        </div>
+        
+        <!-- Controls & CTA -->
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+          <!-- Accessibility Bar -->
+          <div class="a11y-controls" role="group" aria-label="Accessibility Options" style="display:flex;align-items:center;gap:4px;white-space:nowrap;">
+            <button id="lang-toggle-btn" class="a11y-btn" style="white-space:nowrap;" title="Toggle English / Hindi">🇮🇳 हिंदी</button>
+            <button id="a11y-large-text" class="a11y-btn" title="Toggle Large Text" aria-label="A+ Large Text">A+</button>
+            <button id="a11y-high-contrast" class="a11y-btn" title="Toggle High Contrast" aria-label="High Contrast Toggle">◐</button>
+          </div>
+
+          <a href="/video" id="nav-cta" style="white-space:nowrap;padding:8px 14px;font-size:13px;" data-i18n="watchDemo">
+            Watch Video →
+          </a>
+          <button type="button" id="nav-hamburger-btn" aria-label="Toggle navigation menu" aria-expanded="false">☰</button>
+        </div>
+        
+      </div>
+    </nav>
+
+    <main>
+        <!-- SECTION 1: HERO -->
+<section id="hero-section" style="
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 80px 0 40px;
+  position: relative;
+  overflow: hidden;
+">
+  <div id="hero-inner" style="
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    gap: 60px;
+    align-items: center;
+  ">
+    
+    <!-- LEFT: Text content -->
+    <div>
+      <!-- Trust Indicator -->
+      <div style="
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 16px;
+        background: rgba(0,200,150,0.06);
+        border: 1px solid rgba(0,200,150,0.18);
+        border-radius: 100px;
+        margin-bottom: 16px;
+      ">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1L8.8 5.2L13.5 5.6L10 8.7L11 13.3L7 11L3 13.3L4 8.7L0.5 5.6L5.2 5.2L7 1Z" fill="#00C896" opacity="0.7"/>
+        </svg>
+        <span style="
+          font-family: 'Inter', sans-serif;
+          font-size: 11px;
+          font-weight: 600;
+          letter-spacing: 0.12em;
+          color: #00C896;
+          text-transform: uppercase;
+        ">Research paper (preprint, not yet peer-reviewed) · VIPS New Delhi</span>
+      </div>
+
+      <!-- Category Label -->
+      <p style="
+        font-family: 'Inter', sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.22em;
+        color: #00C896;
+        text-transform: uppercase;
+        margin: 0 0 12px;
+      " data-i18n="heroCategory">Advanced Respiratory Monitoring</p>
+      
+      <!-- Hero headline — FIXED SIZE -->
+      <h1 style="
+        font-family: 'Syne', sans-serif;
+        font-size: clamp(24px, 3vw, 38px);
+        font-weight: 800;
+        color: #F1F5F9;
+        letter-spacing: -0.035em;
+        line-height: 1.06;
+        margin: 0 0 16px;
+        max-width: 540px;
+      ">
+        <span data-i18n="heroTitle">What if a wearable patch could warn you earlier than a CO₂ monitor?</span>
+      </h1>
+      
+      <!-- Tagline -->
+      <p style="
+        font-family: 'Inter', sans-serif;
+        font-size: 15px;
+        color: #94A3B8;
+        line-height: 1.75;
+        max-width: 480px;
+        margin: 0 0 20px;
+      ">
+        <span id="hero-sim-lead-sub" style="display:block;color:#00C896;font-family:JetBrains Mono,monospace;font-size:13px;margin-bottom:10px;">In our simulated scenario, the first alert comes <span data-sim-lead-time>12</span> minutes before a CO2-only device would alert.</span>
+        <span data-i18n="heroSubline">To our knowledge, no home device detects the cause before the consequence. PulmoWarn monitors airway sputum accumulation and blood CO₂ simultaneously.</span>
+      </p>
+      
+      <!-- CTA buttons -->
+      <div style="
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin-bottom: 24px;
+      ">
+        <a href="#demo-section" style="
+          display:inline-flex;align-items:center;gap:9px;
+          padding:14px 28px;
+          background:#00C896;
+          color:#07101E;
+          font-family:'Syne',sans-serif;
+          font-size:15px;font-weight:700;
+          border-radius:10px;text-decoration:none;
+          letter-spacing:0.02em;
+          transition:transform 0.15s,box-shadow 0.2s;
+          box-shadow:0 4px 24px rgba(0,200,150,0.30);
+        "
+        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 8px 32px rgba(0,200,150,0.45)'"
+        onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 24px rgba(0,200,150,0.30)'" data-i18n="heroCtaDemo">
+          ▶ Watch the Demo
+        </a>
+        
+        <a href="#research-section" style="
+          display:inline-flex;align-items:center;
+          padding:14px 28px;
+          background:transparent;color:#94A3B8;
+          font-family:'Inter',sans-serif;
+          font-size:15px;font-weight:500;
+          border-radius:10px;text-decoration:none;
+          border:1px solid rgba(255,255,255,0.12);
+          transition:color 0.2s,border-color 0.2s;
+        "
+        onmouseover="this.style.color='#F1F5F9';this.style.borderColor='rgba(255,255,255,0.28)'"
+        onmouseout="this.style.color='#94A3B8';this.style.borderColor='rgba(255,255,255,0.12)'" data-i18n="heroCtaResearch">
+          Read the Research →
+        </a>
+      </div>
+      
+      <!-- Impact strip — HORIZONTAL, COMPACT with Verified Indian Epidemiology -->
+      <div id="impact-strip" style="
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 14px;
+        overflow: hidden;
+        max-width: 580px;
+      ">
+        <div style="
+          padding: 12px 14px;
+          border-right:1px solid rgba(255,255,255,0.07);
+          text-align:center;
+        ">
+          <div class="impact-number" style="
+            font-family:'Syne',sans-serif;
+            font-size:22px;font-weight:800;
+            color:#00C896;line-height:1;
+            margin-bottom:5px;
+          ">55.3M</div>
+          <div style="
+            font-family:'Inter',sans-serif;
+            font-size:10px;font-weight:600;
+            color:#F1F5F9;letter-spacing:0.1em;
+            text-transform:uppercase;margin-bottom:2px;
+          ">COPD in India</div>
+          <div style="
+            font-family:'Inter',sans-serif;
+            font-size:10px;color:#94A3B8;
+          ">Sinha et al. 2018</div>
+        </div>
+        
+        <div style="
+          padding: 12px 14px;
+          border-right:1px solid rgba(255,255,255,0.07);
+          text-align:center;
+        ">
+          <div class="impact-number" style="
+            font-family:'Syne',sans-serif;
+            font-size:22px;font-weight:800;
+            color:#00C896;line-height:1;
+            margin-bottom:5px;
+          ">8.4 Lakh</div>
+          <div style="
+            font-family:'Inter',sans-serif;
+            font-size:10px;font-weight:600;
+            color:#F1F5F9;letter-spacing:0.1em;
+            text-transform:uppercase;margin-bottom:2px;
+          ">Deaths / Year</div>
+          <div style="
+            font-family:'Inter',sans-serif;
+            font-size:10px;color:#94A3B8;
+          ">Salvi et al. India</div>
+        </div>
+        
+        <div style="
+          padding: 12px 14px;
+          border-right: 1px solid rgba(255,255,255,0.07);
+          text-align: center;
+        ">
+          <div style="
+            font-family: 'Syne', sans-serif;
+            font-size: 22px; font-weight: 800;
+            color: #EF4444; line-height: 1;
+            margin-bottom: 5px;
+          ">Zero</div>
+          <div style="
+            font-family: 'Inter', sans-serif;
+            font-size: 10px; font-weight: 600;
+            color: #F1F5F9; letter-spacing: 0.1em;
+            text-transform: uppercase; margin-bottom: 2px;
+            white-space: nowrap;
+          ">Home Sputum Sens.</div>
+          <div style="
+            font-family: 'Inter', sans-serif;
+            font-size: 10px; color: #94A3B8;
+            white-space: nowrap;
+          ">blindspot in care</div>
+        </div>
+        
+        <div style="
+          padding: 12px 14px;
+          text-align:center;
+        ">
+          <div class="impact-number" style="
+            font-family:'Syne',sans-serif;
+            font-size:22px;font-weight:800;
+            color:#00C896;line-height:1;
+            margin-bottom:5px;
+          "><span data-sim-lead-time>12</span>m</div>
+          <div style="
+            font-family:'Inter',sans-serif;
+            font-size:10px;font-weight:600;
+            color:#F1F5F9;letter-spacing:0.1em;
+            text-transform:uppercase;margin-bottom:2px;
+          " data-i18n="statLeadLabel">Simulated Lead Time</div>
+          <div style="
+            font-family:'Inter',sans-serif;
+            font-size:10px;color:#94A3B8;
+          " data-i18n="statLeadSub">before CO₂-only alarm</div>
+        </div>
+      </div>
+    </div>
+    
+    <canvas id="hero-waveform-canvas" aria-hidden="true" style="position:absolute;bottom:0;left:0;width:100%;height:140px;pointer-events:none;z-index:0;"></canvas>
+    <!-- RIGHT: Device 3D canvas -->
+    <div style="
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      position: relative;
+    ">
+      <!-- Device render area -->
+      <div style="
+        position: relative;
+        width: 100%;
+        max-width: 420px;
+      ">
+        <!-- Glow behind device -->
+        <div style="
+          position:absolute;
+          top:50%;left:50%;
+          transform:translate(-50%,-50%);
+          width:280px;height:280px;
+          background:radial-gradient(
+            circle, 
+            rgba(0,200,150,0.12) 0%, 
+            transparent 70%
+          );
+          pointer-events:none;
+          animation:haloBreath 3s ease-in-out infinite;
+        "></div>
+        
+        <!-- Device canvas — drawn by JavaScript -->
+        <canvas id="hero-device-canvas"
+          width="420" height="280"
+          style="
+            width:100%;display:block;
+            position:relative;z-index:1;
+          " aria-hidden="true">
+        </canvas>
+      </div>
+
+      <!-- Live Telemetry & Specs Card -->
+      <div style="
+        width: 100%;
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 16px;
+        padding: 20px;
+        box-sizing: border-box;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        backdrop-filter: blur(10px);
+        margin-top: -10px;
+        position: relative;
+        z-index: 2;
+      ">
+        <!-- Header -->
+        <div style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+          padding-bottom: 12px;
+          margin-bottom: 16px;
+        ">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="
+              width: 8px; height: 8px;
+              border-radius: 50%;
+              background: #00C896;
+              box-shadow: 0 0 8px #00C896;
+              animation: dotPulse 1.5s infinite;
+            "></div>
+            <span style="
+              font-family: 'JetBrains Mono', monospace;
+              font-size: 11px;
+              font-weight: 600;
+              color: #00C896;
+              letter-spacing: 0.05em;
+              text-transform: uppercase;
+            " data-i18n="heroTelemetryLabel">Live Device Telemetry</span>
+            <span class="sim-chip">Simulated Telemetry</span>
+          </div>
+          <span style="
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: #94A3B8;
+          ">ID: PW-9082_ACTIVE</span>
+        </div>
+
+        <!-- Metrics Grid -->
+        <div style="
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+          margin-bottom: 16px;
+        ">
+          <!-- Metric 1: Sputum -->
+          <div style="
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 8px;
+            padding: 12px;
+            position: relative;
+          ">
+            <div style="font-size: 10px; font-weight: 600; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px; font-family: 'Inter', sans-serif;">Acoustic Sputum</div>
+            <div style="display: flex; align-items: baseline; gap: 4px;">
+              <span id="hero-telemetry-sputum" style="font-size: 20px; font-weight: 800; color: #F1F5F9; font-family: 'Syne', sans-serif;">CLEAR</span>
+              <span style="font-size: 10px; color: #00C896; font-family: monospace;">(100Hz)</span>
+            </div>
+            <div style="
+              margin-top: 6px;
+              height: 3px;
+              background: rgba(255,255,255,0.05);
+              border-radius: 2px;
+              overflow: hidden;
+            ">
+              <div id="hero-telemetry-sputum-bar" style="width: 15%; height: 100%; background: #00C896; transition: width 0.5s ease;"></div>
+            </div>
+          </div>
+          
+          <!-- Metric 2: CO2 -->
+          <div style="
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.04);
+            border-radius: 8px;
+            padding: 12px;
+          ">
+            <div style="font-size: 10px; font-weight: 600; color: #94A3B8; text-transform: uppercase; margin-bottom: 4px; font-family: 'Inter', sans-serif;">tcPCO₂ Level</div>
+            <div style="display: flex; align-items: baseline; gap: 4px;">
+              <span id="hero-telemetry-co2" style="font-size: 20px; font-weight: 800; color: #F1F5F9; font-family: 'Syne', sans-serif;">42.0</span>
+              <span style="font-size: 10px; color: #94A3B8; font-family: monospace;">mmHg</span>
+            </div>
+            <div style="
+              margin-top: 6px;
+              height: 3px;
+              background: rgba(255,255,255,0.05);
+              border-radius: 2px;
+              overflow: hidden;
+            ">
+              <div id="hero-telemetry-co2-bar" style="width: 42%; height: 100%; background: #00C896; transition: width 0.5s ease;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Specifications / Info List -->
+        <div style="
+          background: rgba(0, 200, 150, 0.02);
+          border: 1px solid rgba(0, 200, 150, 0.08);
+          border-radius: 10px;
+          padding: 12px;
+        ">
+          <div style="
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 700;
+            color: #00C896;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+          " data-i18n="heroSpecHeading">Target design specifications (not yet built)</div>
+          
+          <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: 'Inter', sans-serif;">
+              <span style="color: #94A3B8;">Form Factor</span>
+              <span style="color: #94A3B8; font-weight: 500;" data-i18n="heroSpecForm">Ultralight Throat Patch (&lt;35g)</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: 'Inter', sans-serif;">
+              <span style="color: #94A3B8;">Sensors</span>
+              <span style="color: #94A3B8; font-weight: 500;" data-i18n="heroSpecSensors">Acoustic MEMS + Transcutaneous</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: 'Inter', sans-serif;">
+              <span style="color: #94A3B8;">Power Management</span>
+              <span style="color: #94A3B8; font-weight: 500;" data-i18n="heroSpecPower">Rechargeable Li-Po, USB-C</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-family: 'Inter', sans-serif;">
+              <span style="color: #94A3B8;">Local Processor</span>
+              <span style="color: #94A3B8; font-weight: 500;" data-i18n="heroSpecMcu">ARM Cortex-M4 DSP Core</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Bottom gradient closure -->
+    <div style="
+      position:absolute;bottom:0;left:0;right:0;
+      height:80px;
+      background:linear-gradient(
+        to bottom,
+        transparent 0%,
+        rgba(6,14,28,0.6) 100%
+      );
+      pointer-events:none;
+    "></div>
+  </div>
+</section>
+
+<style>
+@keyframes bdgPulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.4;transform:scale(0.8)}
+}
+@keyframes haloBreath {
+  0%,100%{opacity:0.6;transform:translate(-50%,-50%) scale(1)}
+  50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+}
+@keyframes dotPulse {
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:0.35;transform:scale(0.75)}
+}
+
+@media (max-width: 900px) {
+  #hero-section > div {
+    grid-template-columns: 1fr !important;
+  }
+  #hero-section > div > div:last-child {
+    display: none !important;
+  }
+}
+</style>
+
+        <!-- SECTION 2: THE PROBLEM -->
+        <section id="problem-section" class="problem">
+            <div class="container">
+                <div class="problem-reality">
+                    <span class="label" data-i18n="probLabel">THE CLINICAL REALITY</span>
+                    <h2 data-i18n="probHeading">Patients deteriorate through a chain. No home device monitors any of it.</h2>
+                </div>
+
+                <div class="chain-sequence">
+                    <div class="chain-item">
+                        <div class="chain-box">
+                            <span class="label-sm">Sputum Builds</span>
+                        </div>
+                        <span class="chain-time">+0h</span>
+                    </div>
+                    <div class="chain-arrow"></div>
+                    <div class="chain-item">
+                        <div class="chain-box">
+                            <span class="label-sm">Airways Narrow</span>
+                        </div>
+                        <span class="chain-time">+2h</span>
+                    </div>
+                    <div class="chain-arrow"></div>
+                    <div class="chain-item">
+                        <div class="chain-box">
+                            <span class="label-sm">CO₂ Rises</span>
+                        </div>
+                        <span class="chain-time">+4h</span>
+                    </div>
+                    <div class="chain-arrow"></div>
+                    <div class="chain-item">
+                        <div class="chain-box">
+                            <span class="label-sm">Confusion</span>
+                        </div>
+                        <span class="chain-time">+6h</span>
+                    </div>
+                    <div class="chain-arrow"></div>
+                    <div class="chain-item">
+                        <div class="chain-box">
+                            <span class="label-sm">Unconscious · ICU</span>
+                        </div>
+                        <span class="chain-time">+8h</span>
+                    </div>
+                </div>
+
+                <div class="chain-callout">
+                    <p data-i18n="probChainCallout">Illustrative timeline (not measured data): Once mucus retention triggers hypercapnia, simple home intervention becomes less effective if delayed.</p>
+                </div>
+
+                <div class="problem-cards">
+                    <div class="glass-card problem-card">
+                        <div class="problem-stat">98% SpO₂</div>
+                        <span class="problem-sub" data-i18n="probCard1Sub">while CO₂ climbs to lethal levels</span>
+                        <p class="text-secondary" data-i18n="probCard1Body">Pulse oximeters — owned by millions — are completely blind to CO₂. A family checks, sees normal, concludes everything is fine. This false reassurance kills.</p>
+                        <span class="problem-badge badge-red">MISSES CO₂ ENTIRELY</span>
+                    </div>
+                    <div class="glass-card problem-card">
+                        <div class="problem-stat">$10,000+</div>
+                        <span class="problem-sub" data-i18n="probCard2Sub">per device, requires trained staff</span>
+                        <p class="text-secondary" data-i18n="probCard2Body">Clinical transcutaneous CO₂ monitors exist and are accurate. They are not designed for a patient's bedroom at 2 AM.</p>
+                        <span class="problem-badge badge-amber">NOT HOME-DEPLOYABLE</span>
+                    </div>
+                    <div class="glass-card problem-card">
+                        <div class="problem-stat">0</div>
+                        <span class="problem-sub" data-i18n="probCard3Sub">home devices detect sputum accumulation</span>
+                        <p class="text-secondary" data-i18n="probCard3Body">Nothing on the home market listens for sputum. This is the earliest actionable point in the entire deterioration chain.</p>
+                        <span class="problem-badge badge-red">NO EXISTING SOLUTION</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: THE SOLUTION -->
+        <section id="solution-section" class="solution">
+            <div class="container">
+                <div class="solution-sticky">
+                    <div class="solution-left">
+                        <div class="glass-card" style="padding: 1rem; text-align: center;">
+                            <canvas id="solution-device-canvas" style="width: 100%; height: 300px;" aria-hidden="true"></canvas>
+
+                        </div>
+                    </div>
+                    <div class="solution-right">
+                        <div class="solution-block" id="block-a">
+                            <span class="label" data-i18n="solALabel">THE DEVICE</span>
+                            <h2 data-i18n="solAHeading">A dual-sensor wearable patch. Worn on the throat overnight.</h2>
+                            <p class="text-secondary" data-i18n="solABody">Designed for comfort and clinical accuracy. The PulmoWarn patch is low-profile, skin-safe, and capable of 24-hour continuous monitoring on a single charge.</p>
+                            <ul style="margin-top: 2rem; color: var(--text-secondary);">
+                                <li>Dimensions: 7cm × 4cm × 1cm</li>
+                                <li>Weight: under 35g</li>
+                                <li>Connectivity: BLE 5.0</li>
+                                <li>Battery: 24h continuous</li>
+                            </ul>
+                        </div>
+                        <div class="solution-block" id="block-b">
+                            <span class="label" data-i18n="solBLabel">DETECTION LAYER 0 — EARLIEST</span>
+                            <h2 data-i18n="solBHeading">Listening for sputum before CO₂ has risen.</h2>
+                            <p class="text-secondary" data-i18n="solBBody">Utilizing a high-fidelity MEMS microphone and STFT analysis to detect 100-300 Hz rhonchi sounds. This is the first signal of impending obstruction.</p>
+                            <div class="glass-card" style="margin-top: 2rem;">
+                                <div id="frequency-bars" style="display: flex; gap: 4px; height: 60px; align-items: flex-end;">
+                                    <!-- Bars generated by JS -->
+                                </div>
+                                <span class="mono" style="display: block; margin-top: 1rem; font-size: 10px;">100Hz ──────── 300Hz</span>
+                            </div>
+                            <span class="problem-badge badge-red" style="background: rgba(0, 200, 150, 0.1); color: var(--primary-accent); margin-top: 2rem;">FIRES FIRST — BEFORE CO₂ RISE</span>
+                        </div>
+                        <div class="solution-block" id="block-c">
+                            <span class="label" data-i18n="solCLabel">DETECTION LAYER 1 & 2 — SAFETY NET</span>
+                            <h2 data-i18n="solCHeading">Tracking the consequence if the cause is missed.</h2>
+                            <p class="text-secondary" data-i18n="solCBody">Our tcPCO₂ sensor uses Kalman filtering and personalized baselines to monitor blood CO₂ trends. We don't look for absolute values; we look for dangerous deviations.</p>
+                            <div class="glass-card" style="margin-top: 2rem; height: 120px;">
+                                <canvas id="co2-trend-canvas" width="500" height="80" role="img" aria-label="Simulated transcutaneous CO2 trend chart"></canvas>
+                            </div>
+                            <span class="problem-badge badge-amber" style="margin-top: 2rem;"><span data-i18n="solCBadge">PERSONAL BASELINE — NOT POPULATION AVERAGES</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+<section id="how-it-works" style="
+  padding:96px 0;background:#060E1C;
+">
+  <div style="
+    max-width:1100px;margin:0 auto;padding:0 40px;
+  ">
+    <div style="text-align:center;margin-bottom:60px">
+      <p style="
+        font-family:'Inter',sans-serif;
+        font-size:11px;font-weight:600;
+        letter-spacing:0.22em;color:#00C896;
+        text-transform:uppercase;margin-bottom:14px;
+      ">HOW IT WORKS</p>
+      <h2 style="
+        font-family:'Syne',sans-serif;
+        font-size:clamp(28px,4vw,48px);
+        font-weight:800;color:#F1F5F9;
+        letter-spacing:-0.03em;margin-bottom:14px;
+        line-height:1.12;
+      " data-i18n="hiwHeading">Three steps. One night. Zero ICU.</h2>
+      <p style="
+        font-family:'Inter',sans-serif;
+        font-size:16px;color:#94A3B8;
+        max-width:500px;margin:0 auto;line-height:1.75;
+      ">PulmoWarn works silently overnight, escalating
+       only when the patient truly needs intervention.
+      </p>
+    </div>
+    
+    <div style="
+      display:grid;
+      grid-template-columns:1fr 40px 1fr 40px 1fr;
+      align-items:start;
+    ">
+      
+      <!-- STEP 1 -->
+      <div style="
+        padding:30px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.08);
+        border-radius:16px;text-align:center;
+      ">
+        <div style="
+          width:54px;height:54px;
+          background:rgba(0,200,150,0.10);
+          border:1px solid rgba(0,200,150,0.25);
+          border-radius:14px;
+          display:flex;align-items:center;
+          justify-content:center;
+          margin:0 auto 18px;font-size:24px;
+        ">🎙</div>
+        <div style="
+          font-family:monospace;font-size:11px;
+          color:#00C896;letter-spacing:0.12em;
+          margin-bottom:8px;
+        ">STEP 01</div>
+        <h3 style="
+          font-family:'Syne',sans-serif;
+          font-size:19px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+          line-height:1.2;
+        ">Patch applied<br/>before sleep</h3>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:13px;color:#94A3B8;
+          line-height:1.75;margin-bottom:14px;
+        ">Applied to throat or chest. MEMS microphone
+        begins continuous acoustic monitoring. CO₂
+        sensor establishes a personal baseline in
+        30 minutes.</p>
+        <span style="
+          font-family:monospace;font-size:10px;
+          color:#94A3B8;padding:5px 10px;
+          background:rgba(255,255,255,0.03);
+          border-radius:5px;
+        ">Setup: 30 minutes</span>
+      </div>
+      
+      <!-- Arrow 1 -->
+      <div style="
+        display:flex;align-items:center;
+        justify-content:center;
+        padding-top:90px;
+        color:#00C896;font-size:20px;opacity:0.3;
+      ">→</div>
+      
+      <!-- STEP 2 -->
+      <div style="
+        padding:30px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.08);
+        border-radius:16px;text-align:center;
+      ">
+        <div style="
+          width:54px;height:54px;
+          background:rgba(245,158,11,0.10);
+          border:1px solid rgba(245,158,11,0.25);
+          border-radius:14px;
+          display:flex;align-items:center;
+          justify-content:center;
+          margin:0 auto 18px;font-size:24px;
+        ">🔬</div>
+        <div style="
+          font-family:monospace;font-size:11px;
+          color:#F59E0B;letter-spacing:0.12em;
+          margin-bottom:8px;
+        ">STEP 02</div>
+        <h3 style="
+          font-family:'Syne',sans-serif;
+          font-size:19px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+          line-height:1.2;
+        ">Device detects<br/>the early warning</h3>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:13px;color:#94A3B8;
+          line-height:1.75;margin-bottom:14px;
+        ">Mucus accumulates. MEMS mic detects 100–300 Hz
+        rhonchi turbulence. After 3 consecutive minutes
+        of confirmed signal, Layer 0 fires — before
+        CO₂ has risen at all.</p>
+        <span style="
+          font-family:monospace;font-size:10px;
+          color:#F59E0B;padding:5px 10px;
+          background:rgba(245,158,11,0.08);
+          border:1px solid rgba(245,158,11,0.18);
+          border-radius:5px;
+        "><span data-sim-lead-time>12</span> min before CO₂-only alert (simulated)</span>
+      </div>
+      
+      <!-- Arrow 2 -->
+      <div style="
+        display:flex;align-items:center;
+        justify-content:center;
+        padding-top:90px;
+        color:#00C896;font-size:20px;opacity:0.3;
+      ">→</div>
+      
+      <!-- STEP 3 -->
+      <div style="
+        padding:30px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.08);
+        border-radius:16px;text-align:center;
+      ">
+        <div style="
+          width:54px;height:54px;
+          background:rgba(34,197,94,0.10);
+          border:1px solid rgba(34,197,94,0.25);
+          border-radius:14px;
+          display:flex;align-items:center;
+          justify-content:center;
+          margin:0 auto 18px;font-size:24px;
+        ">🛡</div>
+        <div style="
+          font-family:monospace;font-size:11px;
+          color:#22C55E;letter-spacing:0.12em;
+          margin-bottom:8px;
+        ">STEP 03</div>
+        <h3 style="
+          font-family:'Syne',sans-serif;
+          font-size:19px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+          line-height:1.2;
+        ">Crisis averted<br/>at home</h3>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:13px;color:#94A3B8;
+          line-height:1.75;margin-bottom:14px;
+        ">Patient clears airway. If escalation continues,
+        caregiver is notified. If critical, SMS fires
+        to all contacts. Chain breaks before ICU
+        admission becomes necessary.</p>
+        <span style="
+          font-family:monospace;font-size:10px;
+          color:#22C55E;padding:5px 10px;
+          background:rgba(34,197,94,0.08);
+          border:1px solid rgba(34,197,94,0.18);
+          border-radius:5px;
+        " data-i18n="step3Badge">No hospital visit in this simulated scenario</span>
+      </div>
+      
+    </div>
+    
+    <div style="
+      margin-top:36px;padding:20px 26px;
+      background:rgba(0,200,150,0.04);
+      border:1px solid rgba(0,200,150,0.12);
+      border-radius:12px;text-align:center;
+    ">
+      <p style="
+        font-family:'Inter',sans-serif;
+        font-size:14px;color:#94A3B8;
+        line-height:1.75;margin:0;
+      ">The best outcome is when
+        <strong style="color:#00C896">
+          Layer 0 is all that fires.
+        </strong>
+        Patient clears airway. CO₂ never rises.
+        No caregiver needed. No hospital.
+        PulmoWarn's goal is to make escalation
+        unnecessary.
+      </p>
+    </div>
+  </div>
+</section>
+
+        <!-- SECTION: LIVE MICROPHONE ACOUSTIC PROTOTYPE TEST -->
+        <section id="live-mic-section" style="
+          padding: 80px 0;
+          background: #040A14;
+          border-top: 1px solid rgba(0,200,150,0.1);
+          border-bottom: 1px solid rgba(0,200,150,0.1);
+        ">
+          <div style="max-width:1100px; margin:0 auto; padding:0 30px;">
+            <div style="text-align:center; margin-bottom: 32px;">
+              <span class="label" data-i18n="liveMicTitle">LIVE WEARABLE ACOUSTIC TEST (WEB AUDIO API)</span>
+              <h2 style="font-family:'Syne',sans-serif;font-size:clamp(28px,4vw,44px);color:#F1F5F9;margin-bottom:12px;" data-i18n="liveMicHeading">
+                Test Rhonchi Detection With Your Microphone
+              </h2>
+              <p style="color:#94A3B8;max-width:640px;margin:0 auto;font-size:15px;line-height:1.7;" data-i18n="liveMicSubtitle">
+                Evaluate the real-time DSP band-energy engine. Try humming a low pitch (120–250 Hz) or making a deep rattling sound to simulate sputum accumulation in the 100–300 Hz band.
+              </p>
+            </div>
+
+            <div class="live-mic-card">
+              <!-- Controls Header -->
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px;">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <button id="live-mic-toggle-btn" class="nav-cta" style="
+                    padding: 12px 24px;
+                    border-radius: 10px;
+                    background: #00C896;
+                    color: #07101E;
+                    font-family: 'Syne', sans-serif;
+                    font-size: 14px;
+                    font-weight: 700;
+                    border: none;
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    transition: all 0.2s;
+                  ">
+                    🎙️ <span data-i18n="startMic">Start Live Microphone</span>
+                  </button>
+
+                  <button id="live-mic-speed-btn" style="
+                    padding: 11px 18px;
+                    border-radius: 10px;
+                    background: rgba(255,255,255,0.04);
+                    border: 1px solid #F59E0B;
+                    color: #F1F5F9;
+                    font-family: var(--font-body);
+                    font-size: 13px;
+                    cursor: pointer;
+                  ">
+                    ⚡ Demo Speed (10s = 3 min)
+                  </button>
+                </div>
+
+                <div id="live-mic-alert-badge" class="status-badge-amber" style="display:none;">
+                  ⚠️ RHONCHI DETECTING
+                </div>
+              </div>
+
+              <!-- Status text -->
+              <div id="live-mic-status-text" style="
+                font-family: var(--font-mono);
+                font-size: 12px;
+                color: #94A3B8;
+                margin-bottom: 16px;
+              ">
+                Microphone standby · Click Start to analyze acoustics
+              </div>
+
+              <!-- Spectrum Canvas -->
+              <div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.08);background:#060E1C;margin-bottom:24px;">
+                <canvas id="live-mic-canvas" width="1000" height="200" style="width:100%;height:200px;display:block;" role="img" aria-label="Live microphone 0 to 1000 Hz acoustic frequency spectrum"></canvas>
+              </div>
+
+              <!-- Telemetry Metrics Gauges -->
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+                <!-- Rhonchi Band Energy Ratio -->
+                <div style="background:rgba(255,255,255,0.02);padding:16px 20px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                    <span style="font-size:12px;color:#94A3B8;" data-i18n="bandLabel">100–300 Hz Rhonchi Ratio:</span>
+                    <strong id="live-mic-ratio-val" style="font-family:var(--font-mono);color:#00C896;font-size:14px;">0.0%</strong>
+                  </div>
+                  <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;">
+                    <div id="live-mic-ratio-bar" style="height:100%;width:0%;background:#00C896;transition:width 0.1s linear;"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;color:#94A3B8;margin-top:4px;">
+                    <span id="live-mic-normal-label">Normal (&lt;<span data-config-ratio-pct>35%</span>)</span>
+                    <span id="live-mic-threshold-label" style="color:#F59E0B;">Alert Threshold (<span data-config-ratio-pct>35%</span>)</span>
+                  </div>
+                </div>
+
+                <!-- Rhonchi Confidence Score -->
+                <div style="background:rgba(255,255,255,0.02);padding:16px 20px;border-radius:12px;border:1px solid rgba(255,255,255,0.06);">
+                  <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+                    <span style="font-size:12px;color:#94A3B8;" data-i18n="confidenceMeter">Rhonchi Confidence Score:</span>
+                    <strong id="live-mic-conf-val" style="font-family:var(--font-mono);color:#00C896;font-size:14px;">0%</strong>
+                  </div>
+                  <div style="height:8px;background:rgba(255,255,255,0.06);border-radius:4px;overflow:hidden;">
+                    <div id="live-mic-conf-bar" style="height:100%;width:0%;background:#00C896;transition:width 0.1s linear;"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:10px;color:#94A3B8;margin-top:4px;">
+                    <span>0% Clean</span>
+                    <span>100% Rhonchi</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Privacy Notice -->
+              <div style="font-size:12px;color:#94A3B8;line-height:1.6;" data-i18n="privacyNote">
+                🔒 Privacy Notice: Audio is processed locally in your browser RAM using Web Audio API and is never recorded or uploaded.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: PROTOTYPE DEMO -->
+        <section id="demo-section" style="
+          padding: 120px 0;
+          background: #050D1A;
+          position: relative;
+        ">
+          <div style="max-width:1200px; margin:0 auto; padding:0 40px">
+            
+            <!-- Section header -->
+            <div style="text-align:center; margin-bottom:70px">
+              <p style="
+                font-family:'Inter',sans-serif;
+                font-size:11px; font-weight:600;
+                letter-spacing:0.2em; color:#00C896;
+                text-transform:uppercase; margin-bottom:14px;
+              ">PROTOTYPE DEMONSTRATION</p>
+              
+              <h2 style="
+                font-family:'Syne',sans-serif;
+                font-size:clamp(36px,5vw,62px);
+                font-weight:800; color:#F1F5F9;
+                letter-spacing:-0.03em; line-height:1.1;
+                margin-bottom:18px;
+              ">Watch PulmoWarn work.</h2>
+              
+              <p style="
+                font-family:'Inter',sans-serif;
+                font-size:18px; color:#94A3B8;
+                max-width:560px; margin:0 auto;
+                line-height:1.75;
+              ">
+                Click any moment in Rajan's night to see exactly
+                how the device detects, alerts, and escalates —
+                in real time.
+              </p>
+            </div>
+            
+            <!-- VIDEO CONTAINER -->
+            <div id="video-container" style="
+              max-width: 1100px;
+              margin: 0 auto 60px;
+              padding: 0 40px;
+            ">
+              <div id="video-wrapper" style="
+                position: relative;
+                width: 100%;
+                aspect-ratio: 16/9;
+                border-radius: 16px;
+                overflow: hidden;
+                border: 1px solid rgba(0,200,150,0.15);
+                box-shadow: 0 0 80px rgba(0,200,150,0.06),
+                            0 40px 80px rgba(0,0,0,0.4);
+                background: #040C18;
+                cursor: pointer;
+              "
+              onclick="playVideo()"
+              >
+                
+                <!-- Background grid pattern -->
+                <div style="
+                  position: absolute; inset: 0;
+                  background-image: 
+                    linear-gradient(rgba(0,200,150,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,200,150,0.03) 1px, transparent 1px);
+                  background-size: 40px 40px;
+                "></div>
+                
+                <!-- Centre content -->
+                <div style="
+                  position: absolute; inset: 0;
+                  display: flex;
+                  flex-direction: column;
+                  align-items: center;
+                  justify-content: center;
+                  gap: 20px;
+                ">
+                  <!-- Device icon -->
+                  <div style="
+                    width: 80px; height: 56px;
+                    background: rgba(0,200,150,0.1);
+                    border: 1px solid rgba(0,200,150,0.3);
+                    border-radius: 10px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  ">
+                    <div style="
+                      width: 24px; height: 16px;
+                      background: #050D18;
+                      border-radius: 3px;
+                      border: 1px solid #00C896;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    ">
+                      <div style="
+                        width: 8px; height: 8px;
+                        border-radius: 50%;
+                        background: #22C55E;
+                        animation: oledPulse 2s ease-in-out infinite;
+                      "></div>
+                    </div>
+                  </div>
+                  
+                  <!-- Play button -->
+                  <div id="play-button" style="
+                    width: 72px; height: 72px;
+                    border-radius: 50%;
+                    background: rgba(0,200,150,0.15);
+                    border: 1.5px solid rgba(0,200,150,0.4);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    transition: transform 0.2s, background 0.2s;
+                  "
+                  onmouseover="
+                    this.style.transform='scale(1.1)';
+                    this.style.background='rgba(0,200,150,0.25)';
+                  "
+                  onmouseout="
+                    this.style.transform='scale(1)';
+                    this.style.background='rgba(0,200,150,0.15)';
+                  ">
+                    <div style="
+                      width: 0;
+                      height: 0;
+                      border-top: 12px solid transparent;
+                      border-bottom: 12px solid transparent;
+                      border-left: 20px solid #00C896;
+                      margin-left: 4px;
+                    "></div>
+                  </div>
+                  
+                  <!-- Text -->
+                  <div style="text-align: center">
+                    <p style="
+                      font-family: 'Syne', sans-serif;
+                      font-size: 20px; font-weight: 700;
+                      color: #F1F5F9; margin-bottom: 8px;
+                    " data-i18n="demoVideoTitle">PulmoWarn — Prototype Demonstration</p>
+                    <p style="
+                      font-family: 'Inter', sans-serif;
+                      font-size: 14px; color: #94A3B8;
+                      margin-bottom: 16px;
+                    ">4-minute animated concept walkthrough · Rajan's overnight 
+                       deterioration · Full alert sequence</p>
+                    
+                    <p style="
+                      font-family: 'Inter', sans-serif;
+                      font-size: 13px;
+                      color: #94A3B8;
+                      text-align: center;
+                      margin-top: 12px;
+                      letter-spacing: 0.02em;
+                    ">
+                      Click play to watch inline, or <a href="/video" style="color:#00C896;text-decoration:underline;">open fullscreen (/video)</a>
+                    </p>
+                  </div>
+                </div>
+                
+                <!-- Duration badge -->
+                <div style="
+                  position: absolute;
+                  bottom: 16px; right: 16px;
+                  background: rgba(0,0,0,0.7);
+                  border-radius: 6px;
+                  padding: 4px 10px;
+                  font-family: monospace;
+                  font-size: 12px;
+                  color: #94A3B8;
+                ">4:05</div>
+                
+              </div>
+
+              <!-- Script to load our self-contained /video Concept Animation inline -->
+              <script>
+                function playVideo() {
+                  var wrapper = document.getElementById('video-wrapper');
+                  if (!wrapper) return;
+                  wrapper.onclick = null;
+                  wrapper.style.cursor = 'default';
+                  wrapper.innerHTML =
+                    '<iframe src="/video?record=1" ' +
+                    'title="PulmoWarn Concept Animation" ' +
+                    'allow="autoplay; fullscreen" ' +
+                    'style="width:100%;height:100%;border:none;display:block;background:#030912;">' +
+                    '</iframe>';
+                }
+              </script>
+
+              <div style="text-align:center;margin-top:14px;">
+                <a href="/video" style="display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:8px;border:1px solid rgba(0,200,150,0.4);background:rgba(0,200,150,0.08);color:#00C896;font-family:'Inter',sans-serif;font-size:13px;font-weight:600;text-decoration:none;">
+                  Open Concept Animation with Controls &amp; Hindi/EN Captions →
+                </a>
+              </div>
+              
+              <!-- Below video: stat strip -->
+              <div style="
+                display: flex;
+                justify-content: center;
+                gap: 48px;
+                margin-top: 24px;
+                padding: 0 16px;
+                flex-wrap: wrap;
+              ">
+                <div style="text-align:center">
+                  <div id="demo-stat-lead-val" style="
+                    font-family:'Syne',sans-serif;
+                    font-size:24px;font-weight:800;
+                    color:#00C896;margin-bottom:4px;
+                  "><span data-sim-lead-time>12</span> min</div>
+                  <div style="
+                    font-family:'Inter',sans-serif;
+                    font-size:12px;color:#94A3B8;
+                  " data-i18n="demoStatLeadSub">Earlier than a CO2-only alert (simulated)</div>
+                </div>
+                <div style="text-align:center">
+                  <div style="
+                    font-family:'Syne',sans-serif;
+                    font-size:24px;font-weight:800;
+                    color:#22C55E;margin-bottom:4px;
+                  "><span data-i18n="statOutcomeVal">No hospital visit</span></div>
+                  <div style="
+                    font-family:'Inter',sans-serif;
+                    font-size:12px;color:#94A3B8;
+                  " data-i18n="statOutcomeSub">in this simulated scenario</div>
+                </div>
+                <div style="text-align:center">
+                  <div style="
+                    font-family:'Syne',sans-serif;
+                    font-size:24px;font-weight:800;
+                    color:#F1F5F9;margin-bottom:4px;
+                  ">3-layer</div>
+                  <div style="
+                    font-family:'Inter',sans-serif;
+                    font-size:12px;color:#94A3B8;
+                  " data-i18n="demoStatGradSub">Graduated alert system</div>
+                </div>
+                <div style="text-align:center">
+                  <div style="
+                    font-family:'Syne',sans-serif;
+                    font-size:24px;font-weight:800;
+                    color:#F1F5F9;margin-bottom:4px;
+                  ">24hr</div>
+                  <div style="
+                    font-family:'Inter',sans-serif;
+                    font-size:12px;color:#94A3B8;
+                  " data-i18n="demoStatContSub">Continuous monitoring</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- SCENARIO SELECTOR & LEAD TIME INNOVATION BANNER -->
+            <div style="max-width:1100px;margin:0 auto 36px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+                <div>
+                  <span class="label" style="margin:0 0 4px;" data-i18n="scenariosTitle">CLINICAL SIMULATION SCENARIOS</span>
+                  <div id="scenario-desc-pill" data-i18n="scenario2Desc" style="font-size:13px;color:#94A3B8;">
+                    Trajectory 2: Mucus accumulates at 2:11 AM. Layer 0 fires at 2:14 AM. Airway cleared, crisis prevented.
+                  </div>
+                </div>
+                <div id="lead-time-pill" style="
+                  display:inline-flex;align-items:center;gap:8px;
+                  padding:6px 16px;border-radius:100px;
+                  background:rgba(0,200,150,0.12);
+                  border:1px solid #00C896;
+                  color:#00C896;font-family:var(--font-mono);
+                  font-size:12px;font-weight:700;
+                  box-shadow:0 0 20px rgba(0,200,150,0.15);
+                ">
+                  <span>⏱️</span> <strong data-i18n="alertLeadTimeBadge">SIMULATED LEAD TIME</strong>
+                  <span style="font-size:11px;color:#94A3B8;font-weight:400;">(Earlier than CO₂ / SpO₂)</span>
+                </div>
+              </div>
+
+              <!-- Interactive Scenario Tabs -->
+              <div class="scenario-tab-bar" role="tablist">
+                <button role="tab" aria-selected="false" class="scenario-tab-btn" id="scenario-tab-0" onclick="PW_DEMO.switchScenario(0)">
+                  <span>🟢</span> <span data-i18n="scenario1Name">1. Stable Sleep (Baseline)</span>
+                </button>
+                <button role="tab" aria-selected="true" class="scenario-tab-btn active" id="scenario-tab-1" onclick="PW_DEMO.switchScenario(1)">
+                  <span>🟠</span> <span data-i18n="scenario2Name">2. Sputum Clearance (simulated)</span>
+                </button>
+                <button role="tab" aria-selected="false" class="scenario-tab-btn" id="scenario-tab-2" onclick="PW_DEMO.switchScenario(2)">
+                  <span>🟧</span> <span data-i18n="scenario3Name">3. Sputum + CO₂ Rise (Orange)</span>
+                </button>
+                <button role="tab" aria-selected="false" class="scenario-tab-btn" id="scenario-tab-3" onclick="PW_DEMO.switchScenario(3)">
+                  <span>🔴</span> <span data-i18n="scenario4Name">4. Critical Decompensation (Red)</span>
+                </button>
+              </div>
+            </div>
+            
+            <div class="sim-controls-row" aria-label="Simulation playback controls">
+              <button type="button" id="sim-play-pause-btn" class="sim-ctrl-btn" onclick="PW_DEMO.togglePlay()">⏸ Pause</button>
+              <button type="button" class="sim-ctrl-btn" onclick="PW_DEMO.restart()">↺ Restart</button>
+              <span style="font-size:12px;color:#94A3B8;margin-left:8px;">Speed:</span>
+              <button type="button" class="sim-speed-btn active" data-speed="1" onclick="PW_DEMO.setSpeed(1)">1x</button>
+              <button type="button" class="sim-speed-btn" data-speed="4" onclick="PW_DEMO.setSpeed(4)">4x</button>
+              <button type="button" class="sim-speed-btn" data-speed="12" onclick="PW_DEMO.setSpeed(12)">12x</button>
+            </div>
+            <div id="sim-amber-vs-co2-bar" style="padding:14px 18px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);margin-bottom:20px;"></div>
+            <div style="padding:14px 18px;border-radius:12px;background:rgba(0,200,150,0.04);border:1px solid rgba(0,200,150,0.18);margin-bottom:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;">
+              <div>
+                <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:#00C896;text-transform:uppercase;margin-bottom:4px;">Caregiver Phone (EN) · <span id="caregiver-msg-state">NORMAL</span></div>
+                <div id="caregiver-msg-en" style="font-size:13px;color:#F1F5F9;line-height:1.5;">No alert — patient breathing within baseline.</div>
+              </div>
+              <div>
+                <div style="font-family:JetBrains Mono,monospace;font-size:10px;color:#F59E0B;text-transform:uppercase;margin-bottom:4px;">देखभालकर्ता फोन (हिंदी)</div>
+                <div id="caregiver-msg-hi" style="font-size:13px;color:#F1F5F9;line-height:1.5;">कोई चेतावनी नहीं — सांस सामान्य स्तर पर है।</div>
+              </div>
+            </div>
+            <!-- MAIN SIMULATION GRID -->
+            <div id="sim-grid" style="
+              display:grid;
+              grid-template-columns:1fr 1fr;
+              gap:32px;
+              align-items:start;
+              margin-bottom:40px;
+            ">
+              
+              <!-- LEFT: Device display -->
+              <div style="
+                background:rgba(255,255,255,0.03);
+                border:1px solid rgba(255,255,255,0.08);
+                border-radius:20px;
+                padding:32px;
+                display:flex;
+                flex-direction:column;
+                align-items:center;
+                gap:24px;
+              ">
+                <p style="
+                  font-family:'Inter',sans-serif;
+                  font-size:11px;font-weight:600;
+                  letter-spacing:0.15em;color:#94A3B8;
+                  text-transform:uppercase;
+                  align-self:flex-start;
+                ">LIVE DEVICE STATUS</p>
+                
+                <!-- Device canvas -->
+                <canvas id="demo-device-canvas" 
+                        width="360" height="220"
+                        style="
+                          border-radius:12px;
+                          border:1px solid rgba(0,200,150,0.15);
+                          box-shadow:0 0 50px rgba(0,200,150,0.06);
+                          width:100%; max-width:360px;
+                        " aria-hidden="true">
+                </canvas>
+                
+                <!-- Status description card -->
+                <div id="demo-status-card" style="
+                  width:100%;
+                  padding:18px 20px;
+                  background:rgba(255,255,255,0.03);
+                  border-radius:12px;
+                  border:1px solid rgba(255,255,255,0.06);
+                ">
+                  <div id="demo-status-badge" style="
+                    font-family:monospace;
+                    font-size:11px;font-weight:600;
+                    letter-spacing:0.12em;
+                    color:#22C55E;
+                    margin-bottom:8px;
+                    text-transform:uppercase;
+                  ">NORMAL</div>
+                  <p id="demo-status-desc" style="
+                    font-family:'Inter',sans-serif;
+                    font-size:13px;color:#94A3B8;
+                    line-height:1.7; margin:0;
+                  ">All readings stable. Monitoring active.</p>
+                </div>
+                
+                <!-- Phone notification -->
+                <div style="width:100%">
+                  <p style="
+                    font-family:'Inter',sans-serif;
+                    font-size:11px;font-weight:600;
+                    letter-spacing:0.15em;color:#94A3B8;
+                    text-transform:uppercase;
+                    margin-bottom:12px;
+                  ">CAREGIVER NOTIFICATION</p>
+                  <canvas id="demo-phone-canvas"
+                          width="320" height="90"
+                          style="
+                            width:100%;
+                            border-radius:12px;
+                            border:1px solid rgba(255,255,255,0.06);
+                          " role="img" aria-label="Simulated caregiver smartphone alert notification">
+                  </canvas>
+                </div>
+              </div>
+              
+              <!-- RIGHT: Timeline + Graph -->
+              <div style="
+                display:flex;
+                flex-direction:column;
+                gap:20px;
+              ">
+                <p style="
+                  font-family:'Inter',sans-serif;
+                  font-size:11px;font-weight:600;
+                  letter-spacing:0.15em;color:#94A3B8;
+                  text-transform:uppercase;
+                " data-i18n="demoTimelineLabel">RAJAN'S NIGHT — CLICK ANY MOMENT</p>
+                
+                <!-- Timeline beats -->
+                <div id="demo-timeline" style="
+                  display: flex;
+                  flex-direction: column;
+                  gap: 8px;
+                  min-height: 300px;
+                ">
+                  <!-- Static fallback — JS will replace these -->
+                  <div class="beat-fallback" style="
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(34,197,94,0.2);
+                    background: rgba(34,197,94,0.05);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 13px; color: #94A3B8;
+                    cursor: pointer;
+                  ">
+                    <span style="font-family:monospace;font-size:11px;
+                                 color:#22C55E">2:00 AM</span> — 
+                    All readings stable
+                  </div>
+                  <div class="beat-fallback" style="
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(255,255,255,0.06);
+                    background: rgba(255,255,255,0.02);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 13px; color: #94A3B8;
+                    cursor: pointer;
+                  ">
+                    <span style="font-family:monospace;font-size:11px;
+                                 color:#F59E0B">2:11 AM</span> — 
+                    Rhonchi signal detected
+                  </div>
+                  <div class="beat-fallback" style="
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(255,255,255,0.06);
+                    background: rgba(255,255,255,0.02);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 13px; color: #94A3B8;
+                    cursor: pointer;
+                  ">
+                    <span style="font-family:monospace;font-size:11px;
+                                 color:#F59E0B">2:14 AM</span> — 
+                    Layer 0 sputum alert fires
+                  </div>
+                  <div class="beat-fallback" style="
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(255,255,255,0.06);
+                    background: rgba(255,255,255,0.02);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 13px; color: #94A3B8;
+                    cursor: pointer;
+                  ">
+                    <span style="font-family:monospace;font-size:11px;
+                                 color:#EAB308">2:26 AM</span> — 
+                    Layer 1 — CO₂ rising
+                  </div>
+                  <div class="beat-fallback" style="
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(239,68,68,0.2);
+                    background: rgba(239,68,68,0.04);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 13px; color: #94A3B8;
+                    cursor: pointer;
+                  ">
+                    <span style="font-family:monospace;font-size:11px;
+                                 color:#EF4444">2:47 AM</span> — 
+                    Layer 2 — Critical alert
+                  </div>
+                  <div class="beat-fallback" style="
+                    padding: 12px 16px;
+                    border-radius: 10px;
+                    border: 1px solid rgba(255,255,255,0.06);
+                    background: rgba(255,255,255,0.02);
+                    font-family: 'Inter', sans-serif;
+                    font-size: 13px; color: #94A3B8;
+                    cursor: pointer;
+                  ">
+                    <span style="font-family:monospace;font-size:11px;
+                                 color:#22C55E">2:55 AM</span> — 
+                    Recovering — crisis averted
+                  </div>
+                </div>
+                
+                <!-- CO2 Graph -->
+                <div style="
+                  background:rgba(255,255,255,0.02);
+                  border:1px solid rgba(255,255,255,0.06);
+                  border-radius:12px;
+                  padding:16px;
+                ">
+                  <p style="
+                    font-family:monospace;
+                    font-size:10px;color:#94A3B8;
+                    margin-bottom:8px;letter-spacing:0.1em;
+                  ">CO₂ LEVEL (mmHg) — PERSONALISED BASELINE: 42</p>
+                  <canvas id="demo-co2-graph"
+                          width="400" height="120"
+                          style="width:100%;display:block" role="img" aria-label="CO2 trend graph showing personal baseline, Layer 1, and Layer 2 thresholds">
+                  </canvas>
+                </div>
+                
+                <!-- Key insight box -->
+                <div id="demo-insight" style="
+                  padding:18px 20px;
+                  background:rgba(0,200,150,0.06);
+                  border:1px solid rgba(0,200,150,0.18);
+                  border-radius:12px;
+                ">
+                  <p style="
+                    font-family:'Inter',sans-serif;
+                    font-size:14px;color:#F1F5F9;
+                    line-height:1.7;margin:0;
+                  ">
+                    <span style="color:#00C896;font-weight:600">
+                      Key insight:
+                    </span>
+                    <span id="demo-insight-text">Loading simulated scenario insight…</span>
+                  </p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- OUTCOME COMPARISON ROW -->
+            <div style="
+              display:grid;
+              grid-template-columns:repeat(3,1fr);
+              gap:20px;
+              margin-top:48px;
+            ">
+              <!-- Without PulmoCare -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(239,68,68,0.05);
+                border:1px solid rgba(239,68,68,0.18);
+                border-radius:16px;
+              ">
+                <div style="
+                  font-size:28px;margin-bottom:12px;
+                ">🚑</div>
+                <h3 style="
+                  font-family:'Syne',sans-serif;
+                  font-size:16px;font-weight:700;
+                  color:#F1F5F9;margin-bottom:10px;
+                " data-i18n="outcome1Title">Without PulmoWarn</h3>
+                <p style="
+                  font-family:'Inter',sans-serif;
+                  font-size:13px;color:#94A3B8;
+                  line-height:1.75;margin-bottom:14px;
+                ">
+                  Family finds patient confused or unresponsive.
+                  Ambulance called. ICU admission.
+                  Mechanical ventilation required.
+                </p>
+                <div style="
+                  font-family:monospace;font-size:13px;
+                  color:#EF4444;font-weight:600;
+                ">Higher escalation risk in this scenario</div>
+              </div>
+              
+              <!-- With PulmoCare Layer 0 -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(34,197,94,0.05);
+                border:1px solid rgba(34,197,94,0.18);
+                border-radius:16px;
+              ">
+                <div style="font-size:28px;margin-bottom:12px">🏠</div>
+                <h3 style="
+                  font-family:'Syne',sans-serif;
+                  font-size:16px;font-weight:700;
+                  color:#F1F5F9;margin-bottom:10px;
+                " data-i18n="outcome2Title">Layer 0 acted upon</h3>
+                <p style="
+                  font-family:'Inter',sans-serif;
+                  font-size:13px;color:#94A3B8;
+                  line-height:1.75;margin-bottom:14px;
+                ">
+                  Patient clears airway at 2:14 AM.
+                  CO₂ never rises. No escalation needed.
+                  Resumes sleep. No hospital visit.
+                </p>
+                <div style="
+                  font-family:monospace;font-size:13px;
+                  color:#22C55E;font-weight:600;
+                ">No hospital visit in this scenario</div>
+              </div>
+              
+              <!-- With PulmoCare Layer 2 -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(245,158,11,0.05);
+                border:1px solid rgba(245,158,11,0.18);
+                border-radius:16px;
+              ">
+                <div style="font-size:28px;margin-bottom:12px">📱</div>
+                <h3 style="
+                  font-family:'Syne',sans-serif;
+                  font-size:16px;font-weight:700;
+                  color:#F1F5F9;margin-bottom:10px;
+                " data-i18n="outcome3Title">Layer 2 — caregiver responds</h3>
+                <p style="
+                  font-family:'Inter',sans-serif;
+                  font-size:13px;color:#94A3B8;
+                  line-height:1.75;margin-bottom:14px;
+                ">
+                  Priya responds at 2:47 AM. Chest physio
+                  administered. CO₂ returns to baseline.
+                  No ambulance required.
+                </p>
+                <div style="
+                  font-family:monospace;font-size:13px;
+                  color:#F59E0B;font-weight:600;
+                ">Crisis averted at home</div>
+              </div>
+            </div>
+            
+          </div>
+</section>
+
+        
+        <!-- SECTION: BENCH PROTOTYPE -->
+        <section id="bench-prototype" style="padding:96px 0;background:#07101E;border-top:1px solid rgba(255,255,255,0.06);">
+          <div class="container">
+            <span class="label">HARDWARE PROOF OF CONCEPT</span>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:10px;" data-i18n="benchHeading">Bench proof of concept — in progress</h2>
+            <p class="text-secondary" style="max-width:720px;margin-bottom:28px;">Target breadboard wiring linking an ESP32-S3 controller, INMP441 I2S microphone, OLED display, WS2812B 8-LED alert ladder, buzzer, and an optional SCD41 CO₂ sensor. Firmware folder: <a href="https://github.com/AnmolGarg8/Pulmowarn/tree/main/firmware/PulmoWarn_ESP32" target="_blank" rel="noopener noreferrer" style="color:#00C896;"><code>firmware/PulmoWarn_ESP32/PulmoWarn_ESP32.ino</code></a>.</p>
+
+            <div style="background:#050C18;border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:20px;margin-bottom:28px;overflow-x:auto;">
+              <svg viewBox="0 0 860 260" width="100%" role="img" aria-label="Bench prototype wiring block diagram showing ESP32-S3 connected to INMP441 microphone, OLED display, WS2812B 8-LED ladder, buzzer, and optional SCD41 CO2 sensor" style="max-width:860px;display:block;margin:0 auto;">
+                <defs>
+                  <style>
+                    .bw-box { fill:#0B1628; stroke:#00C896; stroke-width:1.5; }
+                    .bw-opt { fill:#0B1628; stroke:#F59E0B; stroke-width:1.5; stroke-dasharray:5,4; }
+                    .bw-txt { fill:#F1F5F9; font-family:Inter,sans-serif; font-size:13px; font-weight:700; text-anchor:middle; }
+                    .bw-sub { fill:#94A3B8; font-family:monospace; font-size:10px; text-anchor:middle; }
+                    .bw-line { stroke:#38BDF8; stroke-width:2; }
+                  </style>
+                </defs>
+                <rect x="20" y="30" width="190" height="72" rx="10" class="bw-box"/>
+                <text x="115" y="60" class="bw-txt">INMP441 Mic</text>
+                <text x="115" y="80" class="bw-sub">I2S MEMS · 100–300 Hz</text>
+
+                <rect x="20" y="158" width="190" height="72" rx="10" class="bw-opt"/>
+                <text x="115" y="188" class="bw-txt">SCD41 CO₂ (Optional)</text>
+                <text x="115" y="208" class="bw-sub">I2C · else simulated</text>
+
+                <rect x="320" y="75" width="220" height="110" rx="14" fill="rgba(0,200,150,0.12)" stroke="#00C896" stroke-width="2.5"/>
+                <text x="430" y="118" class="bw-txt" style="font-size:16px;">ESP32-S3</text>
+                <text x="430" y="140" class="bw-sub">Band-energy ratio ≥ 0.35</text>
+                <text x="430" y="158" class="bw-sub">5-state alert arbiter</text>
+
+                <rect x="650" y="18" width="190" height="60" rx="10" class="bw-box"/>
+                <text x="745" y="45" class="bw-txt">0.96&quot; OLED</text>
+                <text x="745" y="63" class="bw-sub">I2C status readout</text>
+
+                <rect x="650" y="100" width="190" height="60" rx="10" class="bw-box"/>
+                <text x="745" y="127" class="bw-txt">WS2812B 8-LED</text>
+                <text x="745" y="145" class="bw-sub">Alert ladder (GPIO)</text>
+
+                <rect x="650" y="182" width="190" height="60" rx="10" class="bw-box"/>
+                <text x="745" y="209" class="bw-txt">Piezo Buzzer</text>
+                <text x="745" y="227" class="bw-sub">PWM alarm output</text>
+
+                <line x1="210" y1="66" x2="320" y2="110" class="bw-line"/>
+                <line x1="210" y1="194" x2="320" y2="150" stroke="#F59E0B" stroke-width="2" stroke-dasharray="5,4"/>
+                <line x1="540" y1="105" x2="650" y2="48" class="bw-line"/>
+                <line x1="540" y1="130" x2="650" y2="130" class="bw-line"/>
+                <line x1="540" y1="155" x2="650" y2="212" class="bw-line"/>
+              </svg>
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table style="width:100%;border-collapse:collapse;font-size:13px;">
+                <thead>
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.12);color:#00C896;text-align:left;">
+                    <th style="padding:10px 14px;">Component / Behaviour</th>
+                    <th style="padding:10px 14px;">Status on Bench</th>
+                    <th style="padding:10px 14px;">Notes</th>
+                  </tr>
+                </thead>
+                <tbody style="color:#CBD5E1;">
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06);"><td style="padding:10px 14px;">Microphone detection</td><td style="padding:10px 14px;color:#22C55E;font-weight:600;">Real</td><td style="padding:10px 14px;">INMP441 I2S + Web Audio live test</td></tr>
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06);"><td style="padding:10px 14px;">Alert state machine</td><td style="padding:10px 14px;color:#22C55E;font-weight:600;">Real</td><td style="padding:10px 14px;">Deterministic 5-state arbiter (29 Vitest tests)</td></tr>
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06);"><td style="padding:10px 14px;">CO₂ sensing</td><td style="padding:10px 14px;color:#F59E0B;font-weight:600;">Conditional</td><td style="padding:10px 14px;">Real only if SCD41 fitted, else simulated</td></tr>
+                  <tr style="border-bottom:1px solid rgba(255,255,255,0.06);"><td style="padding:10px 14px;">Demo timers</td><td style="padding:10px 14px;color:#F59E0B;font-weight:600;">Simulated</td><td style="padding:10px 14px;">Compressed for live jury inspection</td></tr>
+                  <tr><td style="padding:10px 14px;">Rhonchi audio source</td><td style="padding:10px 14px;color:#F59E0B;font-weight:600;">Simulated</td><td style="padding:10px 14px;">Played-back synthetic rhonchi recording</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bench-photo-grid">
+              <div class="bench-photo-slot">
+                <img data-bench-src="assets/bench-photo-1.jpg" alt="PulmoWarn ESP32-S3 breadboard prototype photo 1" class="bench-photo-img">
+                <div class="bench-photo-placeholder"><span>📷</span><strong>Photo coming</strong><span>Add assets/bench-photo-1.jpg</span></div>
+              </div>
+              <div class="bench-photo-slot">
+                <img data-bench-src="assets/bench-photo-2.jpg" alt="PulmoWarn ESP32-S3 breadboard prototype photo 2" class="bench-photo-img">
+                <div class="bench-photo-placeholder"><span>📷</span><strong>Photo coming</strong><span>Add assets/bench-photo-2.jpg</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: CAUSE VS CONSEQUENCE CLINICAL COMPARISON -->
+        <section id="cause-vs-consequence" style="
+          padding: 100px 0;
+          background: #060D1C;
+          border-top: 1px solid rgba(255,255,255,0.06);
+          border-bottom: 1px solid rgba(255,255,255,0.06);
+        ">
+          <div style="max-width:1200px;margin:0 auto;padding:0 30px;">
+            <div style="text-align:center;margin-bottom:60px;">
+              <span class="label" data-i18n="compTitle">CAUSE VS. CONSEQUENCE: CLINICAL MONITORING COMPARISON</span>
+              <h2 style="font-family:'Syne',sans-serif;font-size:clamp(30px,4.5vw,52px);color:#F1F5F9;letter-spacing:-0.03em;margin-bottom:16px;">
+                Why Traditional Monitors Arrive Too Late
+              </h2>
+              <p style="color:#94A3B8;max-width:680px;margin:0 auto;font-size:16px;line-height:1.75;">
+                In acute hypercapnic respiratory decompensation, patient deterioration follows a predictable physiological sequence. Here is how three monitoring modalities perform:
+              </p>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(320px, 1fr));gap:24px;">
+              <!-- Modality 1: Pulse Oximeter -->
+              <div class="glass-card" style="padding:32px 28px;border:1px solid rgba(239,68,68,0.2);background:rgba(239,68,68,0.02);position:relative;">
+                <div style="display:inline-block;padding:4px 10px;border-radius:6px;background:rgba(239,68,68,0.15);color:#EF4444;font-family:var(--font-mono);font-size:11px;font-weight:700;margin-bottom:16px;">
+                  FATAL BLINDSPOT
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:20px;color:#F1F5F9;margin-bottom:8px;">Pulse Oximeter Only</h3>
+                <div style="font-family:var(--font-mono);font-size:13px;color:#EF4444;margin-bottom:16px;">
+                  SpO₂: 96–98% (Normal / False Reassurance)
+                </div>
+                <p style="font-size:14px;color:#94A3B8;line-height:1.75;margin-bottom:20px;">
+                  Particularly in patients receiving supplemental oxygen, arterial oxygen saturation remains deceptively normal while lethal carbon dioxide builds up in the blood. Families check the pulse oximeter, assume everything is normal, and allow the patient to slip into CO₂ narcosis.
+                </p>
+                <div style="padding:12px 16px;background:rgba(0,0,0,0.3);border-radius:8px;font-size:12px;color:#EF4444;">
+                  ❌ Clinical Delay: Completely misses hypercapnia until terminal respiratory arrest.
+                </div>
+              </div>
+
+              <!-- Modality 2: CO2-Only Monitor -->
+              <div class="glass-card" style="padding:32px 28px;border:1px solid rgba(245,158,11,0.25);background:rgba(245,158,11,0.02);position:relative;">
+                <div style="display:inline-block;padding:4px 10px;border-radius:6px;background:rgba(245,158,11,0.15);color:#F59E0B;font-family:var(--font-mono);font-size:11px;font-weight:700;margin-bottom:16px;">
+                  LAGGING CONSEQUENCE
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:20px;color:#F1F5F9;margin-bottom:8px;">Clinical CO₂ Monitor Alone</h3>
+                <div style="font-family:var(--font-mono);font-size:13px;color:#F59E0B;margin-bottom:16px;">
+                  Alert Lead Time: 0 min (lags sputum in our simulated scenario)
+                </div>
+                <p style="font-size:14px;color:#94A3B8;line-height:1.75;margin-bottom:20px;">
+                  Accurate, but only alarms <em>after</em> alveolar hypoventilation has already progressed for 30–45 minutes. By the time CO₂ reaches 55–60 mmHg, the patient is obtunded, airway reflexes are depressed, and emergency resuscitation is required.
+                </p>
+                <div style="padding:12px 16px;background:rgba(0,0,0,0.3);border-radius:8px;font-size:12px;color:#F59E0B;">
+                  ⚠️ Clinical Delay: Costly ($10,000+ / ₹8 Lakh+) and alarms only after crisis has escalated.
+                </div>
+              </div>
+
+              <!-- Modality 3: PulmoWarn Dual Layer -->
+              <div class="glass-card" style="padding:32px 28px;border:2px solid #00C896;background:rgba(0,200,150,0.04);position:relative;box-shadow:0 0 40px rgba(0,200,150,0.1);">
+                <div style="position:absolute;top:-12px;right:24px;background:#00C896;color:#07101E;font-size:10px;font-weight:800;padding:3px 12px;border-radius:100px;letter-spacing:0.1em;">
+                  PROACTIVE INTERCEPTION
+                </div>
+                <div style="display:inline-block;padding:4px 10px;border-radius:6px;background:rgba(0,200,150,0.15);color:#00C896;font-family:var(--font-mono);font-size:11px;font-weight:700;margin-bottom:16px;">
+                  CAUSE + CONSEQUENCE FUSION
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:20px;color:#F1F5F9;margin-bottom:8px;">PulmoWarn Dual-Layer Patch</h3>
+                <div style="font-family:var(--font-mono);font-size:13px;color:#00C896;margin-bottom:16px;">
+                  Alert Lead Time: +<span data-sim-lead-time>12</span> min earlier (simulated, Layer 0)
+                </div>
+                <p style="font-size:14px;color:#94A3B8;line-height:1.75;margin-bottom:20px;">
+                  Acoustic MEMS sensing detects the physical cause (rhonchi from bronchial sputum pooling) at Minute 0. Layer 0 haptic alert prompts simple upright posture and huff coughing. In this simulated scenario, blood CO₂ stays near baseline with no hospital visit.
+                </p>
+                <div style="padding:12px 16px;background:rgba(0,200,150,0.1);border-radius:8px;font-size:12px;color:#00C896;font-weight:600;">
+                  ✅ Early Interception (simulated): <span data-sim-lead-time>12</span>-minute lead time before CO₂-only alert in our scenario.
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="cvc-chart-section" style="padding:64px 0;background:#060D1C;">
+          <div style="max-width:1000px;margin:0 auto;padding:0 24px;">
+            <span class="label">ANIMATED SIMULATION CHART (SYNTHETIC / FOR DEMO)</span>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,32px);color:#F1F5F9;margin-bottom:8px;" data-i18n="cvcChartHeading">Cause vs Consequence: Signal Timing</h2>
+            <p style="font-size:14px;color:#94A3B8;margin-bottom:18px;">In our simulated critical scenario, rhonchi ratio rises first, CO₂ rises later, and SpO₂ stays flat early.</p>
+            <div style="border:1px solid rgba(255,255,255,0.1);border-radius:14px;overflow:hidden;background:#050C18;">
+              <canvas id="cvc-mini-chart" width="920" height="260" role="img" aria-label="Animated chart showing rhonchi score rising before CO2 while SpO2 stays flat early" style="width:100%;height:auto;display:block;"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: ALERT SYSTEM -->
+        <section id="alerts">
+            <div class="container">
+                <div class="demo-header">
+                    <span class="label">ARCHITECTURE</span>
+                    <h2>Three-Layer Alert Architecture</h2>
+                    <p class="text-secondary">Designed to catch the problem early — escalate only when necessary.</p>
+                </div>
+
+                <div class="alert-stack">
+                    <div class="glass-card alert-card">
+                        <div class="alert-indicator">
+                            <div class="alert-dot green"></div>
+                            <span class="mono">NORMAL</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3>No alerts — monitoring active</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+                                <div><span class="label-sm text-secondary">Trigger</span><p>No acoustic or CO₂ signal</p></div>
+                                <div><span class="label-sm text-secondary">Action</span><p>Silent monitoring continues</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card alert-card">
+                        <div class="alert-indicator">
+                            <div class="alert-dot amber"></div>
+                            <span class="mono">LAYER 0</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3>Sputum alert — earliest intervention</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+                                <div><span class="label-sm text-secondary">Trigger</span><p>3 mins sustained rhonchi</p></div>
+                                <div><span class="label-sm text-secondary">Action</span><p>Vibration + App notification</p></div>
+                            </div>
+                            <div class="problem-badge" style="background: rgba(0, 200, 150, 0.1); color: var(--primary-accent); margin-top: 1rem;">BEFORE CO₂ HAS RISEN</div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card alert-card">
+                        <div class="alert-indicator">
+                            <div class="alert-dot amber" style="background: var(--warning);"></div>
+                            <span class="mono">LAYER 1</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3>CO₂ rising — caregiver notified</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+                                <div><span class="label-sm text-secondary">Trigger</span><p>CO₂ >15% above baseline</p></div>
+                                <div><span class="label-sm text-secondary">Action</span><p>Notification to caregiver</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card alert-card" style="box-shadow: inset 0 0 20px rgba(239, 68, 68, 0.1);">
+                        <div class="alert-indicator">
+                            <div class="alert-dot red"></div>
+                            <span class="mono">LAYER 2</span>
+                        </div>
+                        <div style="flex: 1;">
+                            <h3>Critical — immediate action required</h3>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+                                <div><span class="label-sm text-secondary">Trigger</span><p>CO₂ >30% above baseline</p></div>
+                                <div><span class="label-sm text-secondary">Action</span><p>Buzzer + SMS to caregivers</p></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 6: SPECS -->
+        <section id="specs">
+            <div class="container">
+                <div class="demo-header" style="text-align: left;">
+                    <span class="label">ENGINEERING SPECIFICATIONS</span>
+                    <h1>Every component is commercially available today.</h1>
+                </div>
+
+                <div class="specs-grid">
+                    <div class="specs-table-container">
+                        <table class="specs-table">
+                            <thead>
+                                <tr class="mono" style="color: var(--text-secondary);">
+                                    <th>Component</th>
+                                    <th>Technology</th>
+                                    <th>Specification</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody class="mono">
+                                <tr><td>MEMS Mic</td><td>Smartphone-grade</td><td>50–1000 Hz</td><td>Rhonchi detection</td></tr>
+                                <tr><td>CO₂ Sensor</td><td>tcPCO₂ / NDIR</td><td>20–100 mmHg</td><td>Blood CO₂ trend</td></tr>
+                                <tr><td>MCU</td><td>ARM Cortex-M4</td><td>&lt;8mW</td><td>Processing</td></tr>
+                                <tr><td>Radio</td><td>BLE 5.0</td><td>10m range</td><td>Alerts</td></tr>
+                                <tr><td>Display</td><td>OLED 128×64</td><td>3-state</td><td>Status</td></tr>
+                                <tr><td>Battery</td><td>Li-Po 1400mAh</td><td>USB-C</td><td>24h Ops</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+<div style="
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:16px;margin-top:32px;margin-bottom:32px;
+">
+  <div style="
+    padding:22px 18px;text-align:center;
+    background:rgba(0,200,150,0.05);
+    border:1px solid rgba(0,200,150,0.15);
+    border-radius:14px;
+  ">
+    <div style="
+      font-family:'Syne',sans-serif;
+      font-size:28px;font-weight:800;
+      color:#00C896;margin-bottom:5px;
+    ">TBD</div>
+    <div style="
+      font-family:'Inter',sans-serif;
+      font-size:11px;font-weight:600;
+      color:#F1F5F9;letter-spacing:0.1em;
+      text-transform:uppercase;margin-bottom:5px;
+    ">Bill of Materials</div>
+    <div style="
+      font-family:'Inter',sans-serif;
+      font-size:12px;color:#94A3B8;line-height:1.6;
+    ">Estimated prototype BOM (to be finalized after bench build).</div>
+  </div>
+  
+  <div style="
+    padding:22px 18px;text-align:center;
+    background:rgba(255,255,255,0.03);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:14px;
+  ">
+    <div style="
+      font-family:'Syne',sans-serif;
+      font-size:28px;font-weight:800;
+      color:#F1F5F9;margin-bottom:5px;
+    ">&lt;₹15,000</div>
+    <div style="
+      font-family:'Inter',sans-serif;
+      font-size:11px;font-weight:600;
+      color:#F1F5F9;letter-spacing:0.1em;
+      text-transform:uppercase;margin-bottom:5px;
+    ">Target Retail Price</div>
+    <div style="
+      font-family:'Inter',sans-serif;
+      font-size:12px;color:#94A3B8;line-height:1.6;
+    ">Design goal, to be validated in pilot and manufacturing study.</div>
+  </div>
+  
+  <div style="
+    padding:22px 18px;text-align:center;
+    background:rgba(34,197,94,0.05);
+    border:1px solid rgba(34,197,94,0.15);
+    border-radius:14px;
+  ">
+    <div style="
+      font-family:'Syne',sans-serif;
+      font-size:28px;font-weight:800;
+      color:#22C55E;margin-bottom:5px;
+    ">TBD</div>
+    <div style="
+      font-family:'Inter',sans-serif;
+      font-size:11px;font-weight:600;
+      color:#F1F5F9;letter-spacing:0.1em;
+      text-transform:uppercase;margin-bottom:5px;
+    ">Cost Comparison</div>
+    <div style="
+      font-family:'Inter',sans-serif;
+      font-size:12px;color:#94A3B8;line-height:1.6;
+    ">Use the adjustable estimator below to test your own cost assumptions.</div>
+  </div>
+</div>
+
+                    <div class="pipeline-container">
+                        <div class="terminal-box mono">
+                            <div style="color: var(--primary-accent); border-bottom: 1px solid #333; padding-bottom: 0.5rem; margin-bottom: 1rem;">ACOUSTIC STREAM · 10s frames</div>
+                            <div style="font-size: 11px;">
+                                Audio capture (MEMS)<br>
+                                → Short-Time Fourier Transform<br>
+                                → Band energy: 100–300 Hz<br>
+                                → Band-energy ratio (<span data-config-ratio>0.35</span>) + <span data-config-sustained-min>3</span>-min sustained-window rule (ML classifier planned after ICBHI training)<br>
+                                → 3-min sustained window check<br>
+                                → Layer 0 alert decision
+                            </div>
+                        </div>
+                        <div class="terminal-box mono">
+                            <div style="color: var(--warning); border-bottom: 1px solid #333; padding-bottom: 0.5rem; margin-bottom: 1rem;">CO₂ STREAM · 30s samples</div>
+                            <div style="font-size: 11px;">
+                                Transcutaneous sensor reading<br>
+                                → Temperature compensation<br>
+                                → Kalman filter smoothing<br>
+                                → 5-min rolling average<br>
+                                → % deviation from baseline<br>
+                                → Layer 1 / Layer 2 decision
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="
+                  margin-top: 32px;
+                  padding: 24px 28px;
+                  background: rgba(255,153,0,0.05);
+                  border: 1px solid rgba(255,153,0,0.15);
+                  border-radius: 14px;
+                  display: grid;
+                  grid-template-columns: 44px 1fr;
+                  gap: 18px;
+                  align-items: start;
+                ">
+                  <div style="
+                    width:44px;height:44px;
+                    background:rgba(255,153,0,0.1);
+                    border-radius:10px;
+                    display:flex;align-items:center;
+                    justify-content:center;font-size:22px;
+                  ">☁</div>
+                  <div>
+                    <h3 style="
+                      font-family:'Syne',sans-serif;
+                      font-size:16px;font-weight:700;
+                      color:#F1F5F9;margin-bottom:8px;
+                    ">Cloud Architecture (Phase 2+)</h3>
+                    <p style="
+                      font-family:'Inter',sans-serif;
+                      font-size:14px;color:#94A3B8;
+                      line-height:1.75;margin-bottom:12px;
+                    ">
+                      Phase 2+: India-hosted cloud, designed to align with the DPDP Act 2023 and ABDM; no compliance claimed yet. On-device processing; raw audio never leaves the device.
+                    </p>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                      <span style="font-family:monospace;font-size:11px;color:#00C896;background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.25);padding:3px 10px;border-radius:4px;">India-Hosted (Target)</span>
+                      <span style="font-family:monospace;font-size:11px;color:#00C896;background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.25);padding:3px 10px;border-radius:4px;">DPDP Act 2023 Aligned (Planned)</span>
+                      <span style="font-family:monospace;font-size:11px;color:#00C896;background:rgba(0,200,150,0.08);border:1px solid rgba(0,200,150,0.25);padding:3px 10px;border-radius:4px;">ABDM Ready (Planned)</span>
+                      <span style="font-family:monospace;font-size:11px;color:#F59E0B;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.25);padding:3px 10px;border-radius:4px;">No Compliance Claimed Yet</span>
+                    </div>
+                  </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 7: RESEARCH -->
+        <section id="research">
+            <div class="container">
+                <div class="demo-header">
+                    <span class="label">CLINICAL FOUNDATION</span>
+                    <h2>Grounded in published literature.</h2>
+                </div>
+
+                <div class="research-grid">
+                    <div class="glass-card research-card">
+                        <div>
+                            <span class="journal-badge">Critical Care Medicine</span>
+                            <!-- [TODO: verify each statement against the original paper] -->
+                            <p class="quote">End-tidal CO₂ monitoring in emergency settings has been reported to correlate closely with arterial blood gas values.</p>
+                        </div>
+                        <span class="mono text-secondary">Eastwood et al., 2020</span>
+                    </div>
+                    <div class="glass-card research-card">
+                        <div>
+                            <span class="journal-badge">European Respiratory Review</span>
+                            <!-- [TODO: verify each statement against the original paper] -->
+                            <p class="quote">Rhonchi are described in lung-sound literature as continuous low-frequency sounds roughly in the 100–300 Hz band.</p>
+                        </div>
+                        <span class="mono text-secondary">Sovijarvi et al., 2000</span>
+                    </div>
+                    <div class="glass-card research-card">
+                        <div>
+                            <span class="journal-badge">IEEE Sensors Journal</span>
+                            <!-- [TODO: verify each statement against the original paper] -->
+                            <p class="quote">Miniaturised NDIR CO₂ sensors have been studied for trend-based gas monitoring applications.</p>
+                        </div>
+                        <span class="mono text-secondary">Koskinen & Kostamovaara, 2017</span>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="margin-top: 4rem; display: flex; align-items: center; justify-content: space-between; border: 1px solid rgba(0, 200, 150, 0.3);">
+                    <div style="display: flex; gap: 2rem; align-items: center;">
+                        <div style="width: 48px; height: 60px; background: #333; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                        </div>
+                        <div>
+                            <h3>PulmoWarn: A Dual-Detection Wearable System</h3>
+                            <p class="text-secondary">
+                              Author: Anmol Garg · VIPS New Delhi · 2025 · 11 pages · ~18 min read · 
+                              <span style="
+                                font-family:monospace;font-size:11px;
+                                color:#00C896;
+                                background:rgba(0,200,150,0.08);
+                                border:1px solid rgba(0,200,150,0.2);
+                                padding:2px 8px;border-radius:4px;
+                                margin-left:4px;
+                              ">IEEE FORMAT</span>
+                            </p>
+                        </div>
+                    </div>
+                    <a href="mailto:anmol.garg@vips.edu?subject=PulmoWarn Research Paper Request"
+                       style="
+                         display:inline-flex;align-items:center;gap:8px;
+                         padding:10px 20px;
+                         background:transparent;
+                         border:1px solid rgba(0,200,150,0.25);
+                         border-radius:8px;
+                         font-family:'Inter',sans-serif;
+                         font-size:13px;font-weight:500;
+                         color:#00C896;text-decoration:none;
+                         transition:background 0.2s;
+                       "
+                       onmouseover="this.style.background='rgba(0,200,150,0.08)'"
+                       onmouseout="this.style.background='transparent'"
+                    >
+                      ✉ Request the paper →
+                    </a>
+                </div>
+
+                <!-- Clinical Perspective / Validation -->
+                <div style="
+                  margin-top:48px;
+                  padding:36px 40px;
+                  background:rgba(255,255,255,0.02);
+                  border:1px solid rgba(255,255,255,0.07);
+                  border-radius:20px;
+                ">
+                  <p style="
+                    font-family:'Inter',sans-serif;
+                    font-size:11px;font-weight:600;
+                    letter-spacing:0.2em;color:#94A3B8;
+                    text-transform:uppercase;margin-bottom:28px;
+                  ">CLINICAL MENTORSHIP &amp; PARTNERS</p>
+                  
+                  <div style="
+                    display:grid;
+                    grid-template-columns:1fr 1fr;
+                    gap:24px;
+                  ">
+                    <!-- Quote 1 -->
+                    <div style="
+                      padding:24px;
+                      background:rgba(0,200,150,0.04);
+                      border:1px solid rgba(0,200,150,0.12);
+                      border-radius:14px;
+                    ">
+                      <div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:10px;">Clinical mentor: [seeking]</div>
+                      <p style="font-family:'Inter',sans-serif;font-size:14px;color:#94A3B8;line-height:1.75;margin:0;">
+                        We have not yet formally onboarded a clinical mentor or hospital site. If you are a pulmonologist or respiratory medicine faculty interested in guiding our Phase 3 feasibility pilot, please reach out using the contact button alongside.
+                      </p>
+                    </div>
+                    
+                    <!-- Seeking Partners -->
+                    <div style="
+                      padding:24px;
+                      background:rgba(255,255,255,0.02);
+                      border:1px solid rgba(255,255,255,0.06);
+                      border-radius:14px;
+                    ">
+                      <h3 style="
+                        font-family:'Syne',sans-serif;
+                        font-size:16px;font-weight:700;
+                        color:#F1F5F9;margin-bottom:12px;
+                      ">Seeking clinical partners</h3>
+                      <p style="
+                        font-family:'Inter',sans-serif;
+                        font-size:14px;color:#94A3B8;
+                        line-height:1.75;margin-bottom:16px;
+                      ">
+                        PulmoWarn is actively seeking respiratory 
+                        medicine departments and pulmonology 
+                        clinics for Phase 2 clinical validation 
+                        partnership.
+                      </p>
+                      <ul style="
+                        list-style:none;padding:0;
+                        display:flex;flex-direction:column;gap:8px;
+                      ">
+                        <li style="
+                          font-family:'Inter',sans-serif;
+                          font-size:13px;color:#94A3B8;
+                          display:flex;align-items:center;gap:8px;
+                        ">
+                          <div style="
+                            width:6px;height:6px;
+                            border-radius:50%;
+                            background:#00C896;flex-shrink:0;
+                          "></div>
+                          n=30–40 COPD patients, 3-month study
+                        </li>
+                        <li style="
+                          font-family:'Inter',sans-serif;
+                          font-size:13px;color:#94A3B8;
+                          display:flex;align-items:center;gap:8px;
+                        ">
+                          <div style="
+                            width:6px;height:6px;
+                            border-radius:50%;
+                            background:#00C896;flex-shrink:0;
+                          "></div>
+                          Overnight acoustic + CO₂ correlation study
+                        </li>
+                        <li style="
+                          font-family:'Inter',sans-serif;
+                          font-size:13px;color:#94A3B8;
+                          display:flex;align-items:center;gap:8px;
+                        ">
+                          <div style="
+                            width:6px;height:6px;
+                            border-radius:50%;
+                            background:#00C896;flex-shrink:0;
+                          "></div>
+                          Submission to a respiratory journal (target)
+                        </li>
+                      </ul>
+                      
+                      <a href="mailto:anmol.garg@vips.edu?subject=PulmoWarn Clinical Partnership"
+                         style="
+                           display:inline-flex;align-items:center;gap:7px;
+                           margin-top:18px;
+                           padding:10px 18px;
+                           background:transparent;
+                           border:1px solid rgba(0,200,150,0.25);
+                           border-radius:8px;
+                           font-family:'Inter',sans-serif;
+                           font-size:13px;font-weight:600;
+                           color:#00C896;text-decoration:none;
+                           transition:background 0.2s;
+                         "
+                         onmouseover="this.style.background='rgba(0,200,150,0.08)'"
+                         onmouseout="this.style.background='transparent'">
+                        Discuss partnership →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 8: IMPACT -->
+        <section id="impact">
+            <div class="container">
+                <div class="demo-header" style="text-align:center;margin-bottom:48px;">
+                    <span class="label" data-i18n="navImpact">PUBLIC HEALTH IMPACT & EPIDEMIOLOGY</span>
+                    <h1 style="font-family:'Syne',sans-serif;font-size:clamp(32px,4vw,56px);color:#F1F5F9;margin-bottom:12px;">Why this must exist in India.</h1>
+                    <p style="color:#94A3B8;max-width:640px;margin:0 auto;font-size:16px;">
+                      Verified epidemiological evidence highlighting the urgent need for accessible home respiratory deterioration monitoring.
+                    </p>
+                </div>
+
+                <div class="impact-cards" style="margin-bottom: 4rem;">
+                    <!-- Card 1: Sinha et al. 2018 -->
+                    <div class="glass-card impact-card" style="border-bottom: 4px solid var(--primary-accent);">
+                        <p class="display-text mono" style="font-size: 44px;color:#00C896;">55.3M</p>
+                        <span class="label-sm" style="font-weight:700;">COPD PATIENTS IN INDIA</span>
+                        <p class="text-secondary" style="font-size: 13px;line-height:1.6;">
+                          India accounts for <strong>32% of global chronic respiratory DALYs</strong>; <strong>53.7% of COPD DALYs</strong> in India are attributable to air pollution.
+                        </p>
+                        <div style="margin-top:10px;font-family:monospace;font-size:10px;color:#94A3B8;">
+                          Sinha et al., Lancet Glob Health 2018;6(12):e1363-74
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Salvi et al. -->
+                    <div class="glass-card impact-card" style="border-bottom: 4px solid #F59E0B;">
+                        <p class="display-text mono" style="font-size: 44px;color:#F59E0B;">8.4 Lakh</p>
+                        <span class="label-sm" style="font-weight:700;">ANNUAL DEATHS IN INDIA</span>
+                        <p class="text-secondary" style="font-size: 13px;line-height:1.6;">
+                          Approximately 840,000 deaths per year in India. COPD is the second-leading cause of death nationally.
+                        </p>
+                        <div style="margin-top:10px;font-family:monospace;font-size:10px;color:#94A3B8;">
+                          Salvi et al., Respirology "Letter from India"
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Global Lancet 2023 -->
+                    <div class="glass-card impact-card" style="border-bottom: 4px solid #38BDF8;">
+                        <p class="display-text mono" style="font-size: 44px;color:#38BDF8;">3.3M</p>
+                        <span class="label-sm" style="font-weight:700;">GLOBAL ANNUAL DEATHS (2019)</span>
+                        <p class="text-secondary" style="font-size: 13px;line-height:1.6;">
+                          India is projected to shoulder the <strong>3rd-highest COPD economic burden worldwide</strong> (2020–2050).
+                        </p>
+                        <div style="margin-top:10px;font-family:monospace;font-size:10px;color:#94A3B8;">
+                          Lancet Global Health 2023
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Clinical Cost Barrier -->
+                    <div class="glass-card impact-card" style="border-bottom: 4px solid #EF4444;">
+                        <p class="display-text mono" style="font-size: 44px;color:#EF4444;">₹8 Lakh+</p>
+                        <span class="label-sm" style="font-weight:700;">CLINICAL MONITOR COST</span>
+                        <p class="text-secondary" style="font-size: 13px;line-height:1.6;">
+                          Clinical transcutaneous CO₂ monitors cost $10,000+ (₹8L+), confining them to tertiary hospital ICUs.
+                        </p>
+                        <div style="margin-top:10px;font-family:monospace;font-size:10px;color:#94A3B8;">
+                          clinical transcutaneous CO2 monitors cost in the order of USD 10,000+ (about Rs 8 lakh+), as cited in the project research paper (Garg A.)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-container" style="margin-top:40px">
+                    <h3 style="margin-bottom:20px">PulmoWarn vs Existing Solutions</h3>
+                    <div style="overflow-x:auto;margin-top:32px">
+<table style="
+  width:100%;border-collapse:separate;
+  border-spacing:0;
+  font-family:'Inter',sans-serif;
+">
+  <thead>
+    <tr>
+      <th style="
+        text-align:left;padding:14px 18px;
+        background:rgba(255,255,255,0.03);
+        border-bottom:1px solid rgba(255,255,255,0.08);
+        font-size:11px;color:#94A3B8;
+        font-weight:600;letter-spacing:0.12em;
+        border-radius:10px 0 0 0;
+      ">FEATURE</th>
+      
+      <th style="
+        text-align:center;padding:14px 18px;
+        background:rgba(255,255,255,0.03);
+        border-bottom:1px solid rgba(255,255,255,0.08);
+        font-size:11px;color:#94A3B8;
+        font-weight:600;letter-spacing:0.12em;
+      ">Pulse Oximeter</th>
+      
+      <th style="
+        text-align:center;padding:14px 18px;
+        background:rgba(255,255,255,0.03);
+        border-bottom:1px solid rgba(255,255,255,0.08);
+        font-size:11px;color:#94A3B8;
+        font-weight:600;letter-spacing:0.12em;
+      ">Clinical Transcutaneous</th>
+      
+      <th style="
+        text-align:center;padding:14px 18px;
+        background:rgba(0,200,150,0.09);
+        border-bottom:2px solid #00C896;
+        border-left:1px solid rgba(0,200,150,0.2);
+        border-right:1px solid rgba(0,200,150,0.2);
+        font-size:11px;color:#00C896;
+        font-weight:700;letter-spacing:0.12em;
+        border-radius:0 10px 0 0;
+        position:relative;
+      ">
+        ✦ PulmoWarn
+        <div style="
+          position:absolute;top:-1px;left:50%;
+          transform:translateX(-50%);
+          background:#00C896;color:#07101E;
+          font-size:9px;font-weight:700;
+          padding:2px 8px;border-radius:0 0 6px 6px;
+          letter-spacing:0.08em;white-space:nowrap;
+        ">OUR SOLUTION</div>
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td class="ftd">Detects Blood CO₂</td>
+      <td class="ntd">✗</td>
+      <td class="ytd">✓</td>
+      <td class="pctd">✓</td>
+    </tr>
+    <tr>
+      <td class="ftd">Detects Airway Sputum</td>
+      <td class="ntd">✗</td>
+      <td class="ntd">✗</td>
+      <td class="pctd">✓ (Acoustic Rhonchi)</td>
+    </tr>
+    <tr>
+      <td class="ftd">Home Deployable Overnight</td>
+      <td class="ytd">✓</td>
+      <td class="ntd">✗</td>
+      <td class="pctd">✓</td>
+    </tr>
+    <tr>
+      <td class="ftd">Affordable Device Cost</td>
+      <td class="ytd">✓ (&lt;₹2,000)</td>
+      <td class="ntd">✗ (₹8,00,000+)</td>
+      <td class="pctd">✓ (&lt;₹15,000 target)</td>
+    </tr>
+    <tr>
+      <td class="ftd">Caregiver BLE + Urgent SMS</td>
+      <td class="ntd">✗</td>
+      <td class="ntd">✗</td>
+      <td class="pctd">✓ Multi-tier</td>
+    </tr>
+    <tr>
+      <td class="ftd">Personalised 30-min Baseline</td>
+      <td class="ntd">✗</td>
+      <td class="ntd">✗</td>
+      <td class="pctd">✓</td>
+    </tr>
+    <tr>
+      <td class="ftd" style="border-radius:0 0 0 10px">Earliest Intervention Window</td>
+      <td class="ntd">✗ (Late/Deadly)</td>
+      <td class="ntd">✗ (lags in sim)</td>
+      <td class="pctd" style="border-radius:0 0 10px 0">✓ +<span data-sim-lead-time>12</span>m (sim)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<style>
+.ftd {
+  padding:12px 18px;font-size:13px;color:#94A3B8;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  background:rgba(255,255,255,0.02);
+}
+.ytd {
+  text-align:center;padding:12px 18px;
+  font-size:15px;color:#22C55E;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  background:rgba(255,255,255,0.02);
+}
+.ntd {
+  text-align:center;padding:12px 18px;
+  font-size:15px;color:#EF4444;
+  border-bottom:1px solid rgba(255,255,255,0.05);
+  background:rgba(255,255,255,0.02);
+}
+.pctd {
+  text-align:center;padding:12px 18px;
+  font-size:13px;font-weight:600;color:#00C896;
+  border-bottom:1px solid rgba(0,200,150,0.1);
+  background:rgba(0,200,150,0.05);
+  border-left:1px solid rgba(0,200,150,0.15);
+  border-right:1px solid rgba(0,200,150,0.15);
+}
+tr:hover .ftd,
+tr:hover .ytd,
+tr:hover .ntd {
+  background:rgba(255,255,255,0.04);
+}
+tr:hover .pctd {
+  background:rgba(0,200,150,0.09);
+}
+</style>
+                </div>
+
+                <!-- TARGET MEASURABLE KPIS (HACKATHON EVALUATION BENCHMARKS) -->
+                <div style="margin-top:60px;">
+                  <h3 style="font-family:'Syne',sans-serif;font-size:22px;color:#F1F5F9;margin-bottom:12px;">
+                    Target Measurable KPIs (Pilot Trial Benchmarks)
+                  </h3>
+                  <p style="font-size:14px;color:#94A3B8;margin-bottom:24px;">
+                    Target performance metrics to be evaluated in prospective institutional pilot studies (not claimed as achieved clinical results):
+                  </p>
+                  <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:16px;">
+                    <div class="glass-card" style="padding:20px;border-left:4px solid #00C896;">
+                      <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#00C896;margin-bottom:4px;"><span data-sim-lead-time>12</span> Min</div>
+                      <div style="font-size:12px;font-weight:700;color:#F1F5F9;text-transform:uppercase;margin-bottom:4px;">Alert Lead Time (Simulated)</div>
+                      <div style="font-size:12px;color:#94A3B8;">From our overnight simulation; to be measured in pilot.</div>
+                    </div>
+
+                    <div class="glass-card" style="padding:20px;border-left:4px solid #38BDF8;">
+                      <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#38BDF8;margin-bottom:4px;">≥ 88% / ≥ 92%</div>
+                      <div style="font-size:12px;font-weight:700;color:#F1F5F9;text-transform:uppercase;margin-bottom:4px;">Sens. / Spec. (Target)</div>
+                      <div style="font-size:12px;color:#94A3B8;">Acoustic rhonchi benchmark target.</div>
+                    </div>
+
+                    <div class="glass-card" style="padding:20px;border-left:4px solid #F59E0B;">
+                      <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#F59E0B;margin-bottom:4px;">&lt; 0.5 / Night</div>
+                      <div style="font-size:12px;font-weight:700;color:#F1F5F9;text-transform:uppercase;margin-bottom:4px;">False Alarm Rate</div>
+                      <div style="font-size:12px;color:#94A3B8;">Target ceiling to prevent alarm fatigue.</div>
+                    </div>
+
+                    <div class="glass-card" style="padding:20px;border-left:4px solid #22C55E;">
+                      <div style="font-family:var(--font-mono);font-size:24px;font-weight:700;color:#22C55E;margin-bottom:4px;">30% – 40%</div>
+                      <div style="font-size:12px;font-weight:700;color:#F1F5F9;text-transform:uppercase;margin-bottom:4px;">Admissions Reduction</div>
+                      <div style="font-size:12px;color:#94A3B8;">Target avoided emergency ICU episodes.</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TRANSPARENT ASSUMPTIONS-BASED IMPACT ESTIMATOR -->
+                <div id="impact-estimator-container" style="
+                  margin-top:60px;
+                  background:rgba(255,255,255,0.02);
+                  border:1px solid rgba(0,200,150,0.25);
+                  border-radius:20px;
+                  padding:36px;
+                  box-shadow:0 0 50px rgba(0,200,150,0.05);
+                ">
+                  <div style="margin-bottom:28px;">
+                    <span class="label" data-i18n="estimatorTitle">TRANSPARENT ASSUMPTIONS-BASED IMPACT ESTIMATOR</span>
+                    <h3 style="font-family:'Syne',sans-serif;font-size:24px;color:#F1F5F9;margin-bottom:8px;">
+                      Projected District / State Health Savings
+                    </h3>
+                    <p style="font-size:14px;color:#94A3B8;line-height:1.7;" data-i18n="estimatorSubtitle">
+                      Adjust the cohort assumptions below to simulate admissions avoided and healthcare expenditure saved:
+                    </p>
+                  </div>
+
+                  <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;">
+                    <!-- Left: Sliders -->
+                    <div style="display:flex;flex-direction:column;gap:24px;">
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+                          <span style="color:#F1F5F9;" data-i18n="patientsLabel">High-Risk COPD Patients Covered:</span>
+                          <strong id="impact-val-patients" style="font-family:var(--font-mono);color:#00C896;">10,000</strong>
+                        </div>
+                        <input type="range" id="impact-input-patients" class="impact-slider" min="1000" max="50000" step="1000" value="10000" aria-label="Patients Covered Slider">
+                      </div>
+
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+                          <span style="color:#F1F5F9;" data-i18n="admissionsLabel">Baseline Annual Admissions / Patient:</span>
+                          <strong id="impact-val-admissions" style="font-family:var(--font-mono);color:#00C896;">1.2</strong>
+                        </div>
+                        <input type="range" id="impact-input-admissions" class="impact-slider" min="0.5" max="3.0" step="0.1" value="1.2" aria-label="Baseline Admissions Slider">
+                      </div>
+
+                      <div>
+                        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+                          <span style="color:#F1F5F9;" data-i18n="reductionLabel">Assumed Reduction with Early Detection:</span>
+                          <strong id="impact-val-reduction" style="font-family:var(--font-mono);color:#00C896;">35%</strong>
+                        </div>
+                        <input type="range" id="impact-input-reduction" class="impact-slider" min="10" max="60" step="5" value="35" aria-label="Reduction Percentage Slider">
+                      </div>
+                      <div>
+                        <label for="impact-input-cost-admission" style="display:block;font-size:12px;color:#F1F5F9;margin-bottom:6px;">Assumed cost per admission (editable; to be replaced with a sourced figure) — ₹:</label>
+                        <input type="number" id="impact-input-cost-admission" value="150000" min="0" step="10000" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#040D1B;color:#F1F5F9;font-family:var(--font-mono);font-size:14px;">
+                      </div>
+                      <div>
+                        <label for="impact-input-device-cost" style="display:block;font-size:12px;color:#F1F5F9;margin-bottom:6px;">Optional: Device cost per patient (₹):</label>
+                        <input type="number" id="impact-input-device-cost" placeholder="Enter your assumption" min="0" step="500" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#040D1B;color:#F1F5F9;font-family:var(--font-mono);font-size:14px;">
+                      </div>
+                    </div>
+
+                    <!-- Right: Dynamic Results Box -->
+                    <div style="
+                      background:#040D1B;
+                      border:1px solid rgba(0,200,150,0.2);
+                      border-radius:16px;
+                      padding:28px;
+                      text-align:center;
+                    ">
+                      <div style="margin-bottom:20px;">
+                        <span style="font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.1em;" data-i18n="admissionsAvoidedLabel">Annual ICU / Hospital Admissions Avoided:</span>
+                        <div id="impact-output-avoided" style="font-family:var(--font-mono);font-size:42px;font-weight:800;color:#00C896;line-height:1.1;margin-top:4px;">
+                          4,200
+                        </div>
+                      </div>
+
+                      <div style="margin-bottom:20px;">
+                        <span style="font-size:12px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.1em;" data-i18n="savingsLabel">Estimated Healthcare Cost Saved:</span>
+                        <div id="impact-output-savings" style="font-family:var(--font-mono);font-size:36px;font-weight:800;color:#22C55E;line-height:1.1;margin-top:4px;">
+                          ₹63.0 Cr
+                        </div>
+                        <div id="impact-assumption-summary" style="font-size:11px;color:#94A3B8;margin-top:6px;">Assumptions shown beside result.</div>
+                        <div id="impact-output-net-wrap" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.08);">
+                          <span style="font-size:11px;color:#94A3B8;">Estimated Net Savings (after device cost): </span>
+                          <strong id="impact-output-net" style="font-family:var(--font-mono);color:#00C896;">—</strong>
+                        </div>
+                      </div>
+
+                      <div style="font-family:var(--font-mono);font-size:10px;color:#F59E0B;padding:8px 12px;background:rgba(245,158,11,0.08);border-radius:6px;border:1px dashed rgba(245,158,11,0.3);" data-i18n="disclaimerLabel">
+                        ⚠️ ILLUSTRATIVE ESTIMATE — to be validated in institutional pilot studies.
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+        </section>
+
+        
+        <!-- SECTION: BUSINESS MODEL CANVAS -->
+        <section id="business-model" style="padding:96px 0;background:#050D1A;border-top:1px solid rgba(255,255,255,0.06);">
+          <div class="container">
+            <span class="label">BUSINESS MODEL CANVAS</span>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:8px;" data-i18n="businessHeading">How PulmoWarn reaches patients</h2>
+            <p class="text-secondary" style="margin-bottom:28px;">Hypotheses to validate in the pilot. No prices stated.</p>
+
+            <div class="bmc-grid">
+              <div class="bmc-card bmc-tall"><h3 class="bmc-h3">Key Partners</h3><ul><li>Hospital pilot site</li><li>Electronics manufacturer</li><li>Incubator (target: IIT Delhi FITT)</li></ul></div>
+              <div class="bmc-card"><h3 class="bmc-h3">Key Activities</h3><ul><li>Pilot study</li><li>CDSCO regulatory work</li><li>Manufacturing partnership</li></ul></div>
+              <div class="bmc-card bmc-tall"><h3 class="bmc-h3">Value Propositions</h3><p>Warns at the first step (sputum pooling), affordable vs ₹8 lakh+ clinical monitors.</p></div>
+              <div class="bmc-card"><h3 class="bmc-h3">Customer Relationships</h3><ul><li>Caregiver app</li><li>Clinician dashboard</li></ul></div>
+              <div class="bmc-card bmc-tall"><h3 class="bmc-h3">Customer Segments</h3><ul><li>Families of elderly COPD patients</li><li>Hospital post-discharge programmes</li><li>State health programmes</li></ul></div>
+              <div class="bmc-card"><h3 class="bmc-h3">Key Resources</h3><ul><li>Algorithm</li><li>Research paper (preprint)</li><li>Open-source code</li><li>Clinical mentors (seeking)</li></ul></div>
+              <div class="bmc-card"><h3 class="bmc-h3">Channels</h3><ul><li>Pulmonologists</li><li>Discharge teams</li><li>ASHA workers</li><li>Online</li></ul></div>
+              <div class="bmc-card bmc-span-2"><h3 class="bmc-h3">Cost Structure</h3><p>BoM, regulatory testing, clinical study, cloud and SMS delivery.</p></div>
+              <div class="bmc-card bmc-span-2" style="grid-column: span 3;"><h4>Revenue Streams (Hypotheses)</h4><p>Device sale/lease + monthly alert subscription; B2B and government contracts. No prices stated.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: SROI (ILLUSTRATIVE) -->
+        <section id="sroi-section" style="padding:96px 0;background:#07101E;border-top:1px solid rgba(255,255,255,0.06);">
+          <div class="container">
+            <span class="label">SOCIAL RETURN ON INVESTMENT (ILLUSTRATIVE)</span>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(26px,3.6vw,40px);color:#F1F5F9;margin-bottom:10px;" data-i18n="sroiHeading">Transparent value calculation</h2>
+            <p class="text-secondary" style="margin-bottom:24px;">Illustrative — assumptions shown, to be validated by the pilot. Reuses the Impact Estimator cohort above.</p>
+
+            <div class="sroi-flow" aria-label="SROI calculation flow">
+              <span class="sroi-step">Stakeholders</span><span class="sroi-arrow">→</span>
+              <span class="sroi-step">Outcomes</span><span class="sroi-arrow">→</span>
+              <span class="sroi-step">Indicators</span><span class="sroi-arrow">→</span>
+              <span class="sroi-step">Money proxy</span><span class="sroi-arrow">→</span>
+              <span class="sroi-step">Deadweight adjustment</span><span class="sroi-arrow">→</span>
+              <span class="sroi-step">SROI ratio</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;align-items:start;">
+              <div class="glass-card" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
+                <div style="font-size:13px;color:#CBD5E1;">Patients covered (from estimator): <strong id="sroi-val-patients" style="color:#00C896;font-family:var(--font-mono);">10,000</strong></div>
+                <div style="font-size:13px;color:#CBD5E1;">Admissions avoided % (from estimator): <strong id="sroi-val-reduction" style="color:#00C896;font-family:var(--font-mono);">35%</strong></div>
+                <div style="font-size:13px;color:#CBD5E1;">Cost per admission (from estimator): <strong id="sroi-val-cost-admission" style="color:#00C896;font-family:var(--font-mono);">₹1,50,000</strong></div>
+                <div>
+                  <label for="sroi-input-unit-cost" style="display:block;font-size:12px;color:#F1F5F9;margin-bottom:6px;">Device + subscription cost per patient (₹, editable):</label>
+                  <input type="number" id="sroi-input-unit-cost" placeholder="enter your assumption" min="0" step="500" style="width:100%;padding:9px 12px;border-radius:8px;border:1px solid rgba(255,255,255,0.18);background:#040D1B;color:#F1F5F9;font-family:var(--font-mono);font-size:14px;">
+                </div>
+                <div>
+                  <label for="sroi-input-deadweight" style="display:flex;justify-content:space-between;font-size:12px;color:#F1F5F9;margin-bottom:6px;"><span>Deadweight % (editable):</span><strong id="sroi-val-deadweight" style="color:#F59E0B;font-family:var(--font-mono);">20%</strong></label>
+                  <input type="range" id="sroi-input-deadweight" class="impact-slider" min="0" max="100" step="5" value="20" aria-label="Deadweight percentage">
+                </div>
+              </div>
+
+              <div class="glass-card" style="padding:28px;text-align:center;border-color:rgba(0,200,150,0.3);">
+                <div style="font-family:var(--font-mono);font-size:11px;color:#94A3B8;text-transform:uppercase;letter-spacing:0.12em;">Social Return Ratio</div>
+                <div id="sroi-ratio-value" style="font-family:var(--font-display);font-size:54px;font-weight:800;color:#00C896;line-height:1.1;margin:10px 0;">—</div>
+                <p id="sroi-headline-output" style="font-size:15px;color:#F1F5F9;margin-bottom:10px;">Enter your assumption for device + subscription cost per patient to calculate SROI.</p>
+                <p id="sroi-breakdown-output" style="font-size:12px;color:#94A3B8;margin-bottom:14px;"></p>
+                <div class="sim-chip">Illustrative — validate in pilot</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION: STARTUP PATH -->
+        <section id="startup-path" style="padding:72px 0;background:#050D1A;border-top:1px solid rgba(255,255,255,0.06);">
+          <div class="container">
+            <span class="label">STARTUP PATH</span>
+            <h2 style="font-family:'Syne',sans-serif;font-size:clamp(22px,3vw,34px);color:#F1F5F9;margin-bottom:22px;" data-i18n="startupHeading">Next milestones &amp; ecosystems to explore</h2>
+            <div class="startup-strip">
+              <div class="startup-node"><strong>1. Bench PoC</strong><span>Current</span></div>
+              <div class="startup-node"><strong>2. ICBHI Evaluation</strong><span>Planned</span></div>
+              <div class="startup-node"><strong>3. Clinical Partner + Pilot</strong><span>Seeking site (n=30–40)</span></div>
+              <div class="startup-node"><strong>4. CDSCO Pathway</strong><span>MDR 2017 · class TBD</span></div>
+              <div class="startup-node"><strong>5. Incubation</strong><span>Target: IIT Delhi FITT, Startup India recognition (to explore)</span></div>
+              <div class="startup-node"><strong>6. Grants to Explore</strong><span>e.g. DST NIDHI-PRAYAS, BIRAC (check current eligibility; not secured)</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 9: ROADMAP -->
+        <section id="research-section" style="
+          padding: 100px 0;
+          background: #07101E;
+        ">
+          <div style="
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 40px;
+          ">
+            
+            <!-- Header -->
+            <div style="text-align:center; margin-bottom:70px">
+              <p style="
+                font-family:'Inter',sans-serif;
+                font-size:11px;font-weight:600;
+                letter-spacing:0.2em;color:#00C896;
+                text-transform:uppercase;margin-bottom:14px;
+              ">VALIDATION & ROADMAP</p>
+              <h2 style="
+                font-family:'Syne',sans-serif;
+                font-size:clamp(32px,4vw,56px);
+                font-weight:800;color:#F1F5F9;
+                letter-spacing:-0.03em;line-height:1.1;
+              ">From concept to clinic.</h2>
+            </div>
+            
+            <!-- Research paper callout -->
+            <div style="
+              display:flex;align-items:center;
+              gap:24px;padding:28px 32px;
+              background:rgba(0,200,150,0.05);
+              border:1px solid rgba(0,200,150,0.15);
+              border-radius:16px;margin-bottom:48px;
+            ">
+              <div style="
+                width:52px;height:52px;flex-shrink:0;
+                background:rgba(0,200,150,0.1);
+                border-radius:12px;
+                display:flex;align-items:center;
+                justify-content:center;font-size:24px;
+              ">📄</div>
+              <div style="flex:1">
+                <p style="
+                  font-family:'Syne',sans-serif;
+                  font-size:16px;font-weight:700;
+                  color:#F1F5F9;margin-bottom:6px;
+                ">
+                  A Dual-Detection Wearable System for Continuous
+                  CO₂ Trend Monitoring and Acoustic Sputum
+                  Blockage Alerting in Patients with Compromised
+                  Pulmonary Function
+                </p>
+              <a href="mailto:anmol.garg@vips.edu?subject=PulmoWarn Research Paper Request"
+                 style="
+                   display:inline-flex;align-items:center;gap:8px;
+                   padding:10px 20px;
+                   background:transparent;
+                   border:1px solid rgba(0,200,150,0.25);
+                   border-radius:8px;
+                   font-family:'Inter',sans-serif;
+                   font-size:13px;font-weight:500;
+                   color:#00C896;text-decoration:none;
+                   transition:background 0.2s;
+                 "
+                 onmouseover="this.style.background='rgba(0,200,150,0.08)'"
+                 onmouseout="this.style.background='transparent'"
+              >
+                ✉ Request the paper →
+              </a>
+                <p style="
+                  font-family:'Inter',sans-serif;
+                  font-size:13px;color:#94A3B8;
+                ">
+                  Anmol Garg · VIPS New Delhi · 2025
+                  · Research paper (preprint, not yet peer-reviewed)
+                </p>
+              </div>
+            <div style="
+              display: inline-flex;
+              align-items: center;
+              gap: 8px;
+              padding: 10px 20px;
+              background: rgba(255,255,255,0.04);
+              border: 1px solid rgba(255,255,255,0.1);
+              border-radius: 8px;
+              font-family: 'Inter', sans-serif;
+              font-size: 13px; font-weight: 500;
+              color: #94A3B8;
+              cursor: default;
+            ">
+              <span style="font-size:11px">📎</span>
+              Available upon request — contact via email
+            </div>
+            </div>
+            
+            <!-- Five phase hackathon roadmap -->
+            <div style="
+              display:grid;
+              grid-template-columns:repeat(auto-fit, minmax(280px, 1fr));
+              gap:20px;
+            ">
+              
+              <!-- Phase 1 — Current (highlighted) -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(0,200,150,0.06);
+                border:1px solid rgba(0,200,150,0.3);
+                border-radius:16px;
+                position:relative;
+              ">
+                <div style="
+                  position:absolute;top:16px;right:16px;
+                  background:#00C896;color:#07101E;
+                  font-family:'Inter',sans-serif;
+                  font-size:10px;font-weight:700;
+                  letter-spacing:0.1em;
+                  padding:3px 9px;border-radius:100px;
+                ">CURRENT</div>
+                
+                <div style="font-family:monospace;font-size:11px;color:#00C896;margin-bottom:8px;">
+                  PHASE 1 · BENCH PROTOTYPE
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:14px;">
+                  Proof of Concept
+                </h3>
+                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94A3B8;">
+                  <li style="color:#00C896;">✓ Dual-sensor concept & architecture</li>
+                  <li style="color:#00C896;">✓ Deterministic DSP core &amp; <span data-test-count>34</span> Vitest tests</li>
+                  <li style="color:#00C896;">✓ Web Audio API live microphone prototype</li>
+                  <li style="color:#00C896;">✓ Interactive simulation & bilingual engine</li>
+                </ul>
+              </div>
+              
+              <!-- Phase 2 -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(255,255,255,0.02);
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:16px;
+              ">
+                <div style="font-family:monospace;font-size:11px;color:#94A3B8;margin-bottom:8px;">
+                  PHASE 2 · TARGET
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:14px;">
+                  ICBHI ML & Embedded DSP
+                </h3>
+                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94A3B8;">
+                  <li>• ICBHI 2017 dataset model training</li>
+                  <li>• C99 fixed-point port to ARM Cortex-M4</li>
+                  <li>• Low-power MCU (target: ARM Cortex-M4 class)</li>
+                  <li>• Battery life verification (&gt;24 hours)</li>
+                </ul>
+              </div>
+              
+              <!-- Phase 3 -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(255,255,255,0.02);
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:16px;
+              ">
+                <div style="font-family:monospace;font-size:11px;color:#94A3B8;margin-bottom:8px;">
+                  PHASE 3 · TARGET
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:14px;">
+                  Clinical Pilot (n=30–40)
+                </h3>
+                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94A3B8;">
+                  <li>• Tertiary hospital pulmonary ethics approval</li>
+                  <li>• ABG & polysomnography concordance</li>
+                  <li>• Target ≥88% sens. / ≥92% spec.</li>
+                  <li>• Real-world lead-time validation (<span data-sim-lead-time>12</span>m in simulation)</li>
+                </ul>
+              </div>
+
+              <!-- Phase 4 -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(255,255,255,0.02);
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:16px;
+              ">
+                <div style="font-family:monospace;font-size:11px;color:#94A3B8;margin-bottom:8px;">
+                  PHASE 4 · TARGET
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:14px;">
+                  CDSCO Clearance
+                </h3>
+                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94A3B8;">
+                  <li>• CDSCO pathway (MDR 2017, risk class TBD)</li>
+                  <li>• ISO 10993 skin biocompatibility</li>
+                  <li>• IEC 60601-1 electrical safety & EMC</li>
+                  <li>• ISO 80601-2-55 respiratory gas standards</li>
+                </ul>
+              </div>
+
+              <!-- Phase 5 -->
+              <div style="
+                padding:28px 24px;
+                background:rgba(255,255,255,0.02);
+                border:1px solid rgba(255,255,255,0.07);
+                border-radius:16px;
+              ">
+                <div style="font-family:monospace;font-size:11px;color:#94A3B8;margin-bottom:8px;">
+                  PHASE 5 · TARGET
+                </div>
+                <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:14px;">
+                  National Health Mission
+                </h3>
+                <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13px;color:#94A3B8;">
+                  <li>• Ayushman Arogya Mandir deployment</li>
+                  <li>• ASHA community worker kit integration</li>
+                  <li>• eSanjeevani tele-consultation hooks</li>
+                  <li>• Scaled manufacturing &amp; unit-cost validation</li>
+                </ul>
+              </div>
+              
+            </div>
+            
+          </div>
+        </section>
+
+<section id="faq-section" style="
+  padding:96px 0;background:#07101E;
+">
+  <div style="
+    max-width:780px;margin:0 auto;padding:0 40px;
+  ">
+    <div style="text-align:center;margin-bottom:52px">
+      <p style="
+        font-family:'Inter',sans-serif;
+        font-size:11px;font-weight:600;
+        letter-spacing:0.22em;color:#00C896;
+        text-transform:uppercase;margin-bottom:14px;
+      ">FREQUENTLY ASKED</p>
+      <h2 style="
+        font-family:'Syne',sans-serif;
+        font-size:clamp(26px,3.5vw,42px);
+        font-weight:800;color:#F1F5F9;
+        letter-spacing:-0.03em;
+      " data-i18n="faqHeading">Questions we always get</h2>
+    </div>
+    
+    <div style="display:flex;flex-direction:column;gap:10px">
+      
+      <div style="
+        padding:22px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.07);
+        border-radius:14px;
+      ">
+        <div style="
+          font-family:'Syne',sans-serif;
+          font-size:16px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+        ">Is PulmoWarn FDA approved?</div>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:14px;color:#94A3B8;
+          line-height:1.75;margin:0;
+        ">PulmoWarn is a pre-clinical prototype and is not approved by any regulator. For India, the planned regulatory pathway is CDSCO under the Medical Devices Rules 2017, with the risk class still to be confirmed (Phase 4 target, after the Phase 3 pilot). US FDA clearance is only a possible later market after domestic validation.</p>
+      </div>
+      
+      <div style="
+        padding:22px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.07);
+        border-radius:14px;
+      ">
+        <div style="
+          font-family:'Syne',sans-serif;
+          font-size:16px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+        ">Has it been tested on real patients?</div>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:14px;color:#94A3B8;
+          line-height:1.75;margin:0;
+        "><!-- [TODO: if the team runs scripts/rhonchi_detector.py on ICBHI clips before the pitch, report N recordings and results here, labelled "preliminary offline test, not clinical validation; ICBHI labels wheezes and crackles, not rhonchi specifically"] -->
+        No patient testing has been done yet. Our deterministic alert logic is tested on synthetic signals with 29 automated tests, and a bench hardware proof of concept is in progress. Offline ICBHI evaluation (Phase 2) and a pilot feasibility study (n=30–40, Phase 3) are planned.</p>
+      </div>
+      
+      <div style="
+        padding:22px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.07);
+        border-radius:14px;
+      ">
+        <div style="
+          font-family:'Syne',sans-serif;
+          font-size:16px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+        ">Why not just use a pulse oximeter?</div>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:14px;color:#94A3B8;
+          line-height:1.75;margin:0;
+        ">Pulse oximeters measure oxygen saturation 
+        only. They are completely blind to CO₂. A 
+        patient on supplemental oxygen can maintain 
+        97–98% SpO₂ while blood CO₂ climbs toward 
+        narcotic levels. Additionally, no pulse 
+        oximeter can detect sputum accumulation. 
+        PulmoWarn monitors the two variables that 
+        pulse oximetry misses entirely.</p>
+      </div>
+      
+      <div style="
+        padding:22px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.07);
+        border-radius:14px;
+      ">
+        <div style="
+          font-family:'Syne',sans-serif;
+          font-size:16px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+        ">How is patient data kept private?</div>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:14px;color:#94A3B8;
+          line-height:1.75;margin:0;
+        ">All signal processing happens locally on the 
+        ARM Cortex-M4 MCU. Raw audio and CO₂ readings 
+        are never transmitted. Only alert events and 
+        anonymised trend summaries are sent via BLE 
+        to the companion app. Cloud storage (Phase 2+) 
+        uses AES-256 at rest and TLS 1.3 in transit 
+        designed to align with the DPDP Act 2023 and ABDM on India-hosted infrastructure; no compliance is claimed yet.</p>
+      </div>
+      
+      <div style="
+        padding:22px 24px;
+        background:rgba(255,255,255,0.03);
+        border:1px solid rgba(255,255,255,0.07);
+        border-radius:14px;
+      ">
+        <div style="
+          font-family:'Syne',sans-serif;
+          font-size:16px;font-weight:700;
+          color:#F1F5F9;margin-bottom:10px;
+        ">When can I get one?</div>
+        <p style="
+          font-family:'Inter',sans-serif;
+          font-size:14px;color:#94A3B8;
+          line-height:1.75;margin:0;
+        ">PulmoWarn is not yet commercially available. 
+        We are seeking clinical partners, investors, 
+        and institutional support to accelerate 
+        Phase 2 validation. If you are a respiratory 
+        clinician, hospital administrator, or investor, 
+        please reach out directly at 
+        <a href="mailto:anmol.garg@vips.edu" 
+           style="color:#00C896;text-decoration:none">
+          anmol.garg@vips.edu
+        </a>. 
+        Target commercial availability is 2027 subject 
+        to regulatory clearance.</p>
+      </div>
+      
+    </div>
+  </div>
+</section>
+
+
+        <!-- SECTION 11: CLOSING -->
+        <section id="cta" style="height: 100vh; display: flex; align-items: center; text-align: center;">
+            <canvas id="cta-particles" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.3;" aria-hidden="true"></canvas>
+            <div class="container">
+                <span class="label">EVERY DETERIORATION HAS A FIRST STEP</span>
+                <h1 class="display-text" style="margin-bottom: 2rem;">PulmoWarn finds it.</h1>
+                <p class="text-secondary" style="max-width: 700px; margin: 0 auto 3rem;">A wearable patch, a MEMS microphone, a CO₂ sensor. Three things that already exist — assembled in a way that has never been done for home use.</p>
+                <div class="hero-btns" style="justify-content: center;">
+                    <a href="#demo-section" class="btn btn-primary">Watch the Demo →</a>
+                    <a href="#research-section" class="btn btn-outline">Read the Research</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="
+      padding: 48px 40px 36px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: #030812;
+    ">
+      <div style="max-width:1200px;margin:0 auto;">
+        <!-- Top Row -->
+        <div style="
+          display:flex;justify-content:space-between;
+          align-items:center;flex-wrap:wrap;gap:20px;
+          margin-bottom:28px;
+        ">
+          <div style="display:flex;align-items:center;gap:12px">
+            <div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="lung-left-footer" x1="5" y1="6" x2="14.5" y2="24.5" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#00C896" />
+                    <stop offset="100%" stop-color="#0055AA" />
+                  </linearGradient>
+                  <linearGradient id="lung-right-footer" x1="27" y1="6" x2="17.5" y2="24.5" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#00C896" />
+                    <stop offset="100%" stop-color="#0055AA" />
+                  </linearGradient>
+                  <filter id="glow-footer" x="-20%" y="-20%" width="140%" height="140%">
+                    <feGaussianBlur stdDeviation="1.5" result="blur" />
+                    <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                  </filter>
+                </defs>
+                <path d="M12.5 6C8.5 6 5.5 9 5.5 13C5.5 18.5 11 23 13.5 24.5C14 24.8 14.5 24.5 14.5 24V9C14.5 7.3 13.6 6 12.5 6Z" fill="url(#lung-left-footer)" opacity="0.85" />
+                <path d="M19.5 6C23.5 6 26.5 9 26.5 13C26.5 18.5 21 23 18.5 24.5C18 24.8 17.5 24.5 17.5 24V9C17.5 7.3 18.4 6 19.5 6Z" fill="url(#lung-right-footer)" opacity="0.85" />
+                <path d="M16 4V9" stroke="#00C896" stroke-width="2" stroke-linecap="round" opacity="0.9" />
+                <path d="M7 16H11.5L13.5 11L15.5 21L17.5 13.5L19.5 17L21 16H25" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow-footer)" />
+              </svg>
+            </div>
+            <div>
+              <span style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700;color:#F1F5F9;">PulmoWarn</span>
+              <div style="font-size:11px;color:#00C896;">Hack for Social Cause 2027 Prototype</div>
+            </div>
+          </div>
+          
+          <div style="font-family:'Inter',sans-serif;font-size:13px;color:#94A3B8;text-align:center;">
+            Team: <strong>Error Trackors</strong> (ID: <strong>HSC|DL|00087</strong>, State: <strong>Delhi</strong>)<br/>
+            Author: Anmol Garg (Team Lead), Tanush Yadav, Trisha Garg<br/><span style="font-size:12px;color:#94A3B8;">Concept and research paper: the team&#39;s own. About 30% of the build AI-assisted (Google Antigravity, NotebookLM, Claude).</span>
+          </div>
+          
+          <div style="display:flex;gap:20px;align-items:center;">
+            <a href="https://github.com/AnmolGarg8/Pulmowarn" target="_blank" rel="noopener noreferrer" style="
+              font-family:'Inter',sans-serif;font-size:13px;color:#00C896;text-decoration:none;display:inline-flex;align-items:center;gap:6px;
+            ">
+              <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+              GitHub Repo
+            </a>
+            <a href="https://github.com/AnmolGarg8/Pulmowarn/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" style="font-family:'Inter',sans-serif;font-size:13px;color:#94A3B8;text-decoration:none;">
+              MIT License
+            </a>
+            <a href="#live-mic-section" style="font-family:'Inter',sans-serif;font-size:13px;color:#94A3B8;text-decoration:none;">
+              Live Mic Test
+            </a>
+          </div>
+        </div>
+
+        <!-- Medical Disclaimer Bar -->
+        <div style="
+          padding:14px 20px;
+          background:rgba(239,68,68,0.06);
+          border:1px solid rgba(239,68,68,0.2);
+          border-radius:10px;
+          font-size:12px;
+          color:#94A3B8;
+          line-height:1.6;
+        ">
+          <span data-i18n="footerDisclaimer">⚠️ MEDICAL DISCLAIMER: This application is a working engineering prototype and biomedical simulation created for the Hack for Social Cause 2027 (Ministry of Youth Affairs &amp; Sports, Govt. of India + IIT Bombay). It is NOT a certified medical device and is not intended for clinical diagnosis, treatment, or real patient care. All included sample datasets are labeled SYNTHETIC / FOR DEMO.</span>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./src/main.js"></script>
+    <script>
+    (function(){
+      // Scroll Progress Bar
+      var bar = document.getElementById('scroll-progress');
+      if(bar) {
+        window.addEventListener('scroll', function(){
+          var d = document.documentElement;
+          var scrolled = d.scrollTop || document.body.scrollTop;
+          var total = (d.scrollHeight || document.body.scrollHeight)
+                      - d.clientHeight;
+          bar.style.width = (total > 0 
+            ? Math.min(scrolled/total*100, 100) 
+            : 0) + '%';
+        }, {passive:true});
+      }
+
+      // Dynamic Hero Telemetry Simulation
+      (function() {
+        var sputumValEl = document.getElementById('hero-telemetry-sputum');
+        var sputumBarEl = document.getElementById('hero-telemetry-sputum-bar');
+        var co2ValEl = document.getElementById('hero-telemetry-co2');
+        var co2BarEl = document.getElementById('hero-telemetry-co2-bar');
+        
+        if (!sputumValEl) return;
+        
+        setInterval(function() {
+          if (sputumValEl && sputumBarEl) {
+            var hz = Math.floor(92 + Math.random() * 21);
+            sputumValEl.nextElementSibling.textContent = '(' + hz + 'Hz)';
+            var pct = Math.floor(13 + Math.random() * 6);
+            sputumBarEl.style.width = pct + '%';
+          }
+          
+          if (co2ValEl && co2BarEl) {
+            var co2 = (41.6 + Math.random() * 0.8).toFixed(1);
+            co2ValEl.textContent = co2;
+            var co2Pct = (co2 / 100) * 100;
+            co2BarEl.style.width = co2Pct + '%';
+          }
+        }, 2200);
+      })();
+    })();
+    </script>
+</body>
+</html>

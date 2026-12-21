@@ -41,7 +41,7 @@ for (const file of htmlFiles) {
 
     // Strip query string and hash
     const clean = raw.split('?')[0].split('#')[0];
-    if (!clean) continue;
+    if (!clean || clean.includes('${')) continue; // Skip JS template expressions in the embedded offline demo.
 
     // Ignore bench photo optional assets if intentionally placeholder-guarded
     if (clean.startsWith('assets/bench-photo-')) continue;

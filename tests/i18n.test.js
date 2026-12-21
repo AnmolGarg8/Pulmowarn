@@ -3,9 +3,9 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import { TRANSLATIONS } from '../src/i18n.js';
 
-describe('PulmoWarn Hindi (i18n) Coverage', () => {
-  it('every data-i18n key in index.html has a non-empty English and Hindi translation', () => {
-    const html = readFileSync(resolve('index.html'), 'utf8');
+describe('PulmoWarn v1 Hindi (i18n) Coverage', () => {
+  it('every data-i18n key in legacy.html has a non-empty English and Hindi translation', () => {
+    const html = readFileSync(resolve('legacy.html'), 'utf8');
     const re = /data-i18n="([^"]+)"/g;
     const keys = new Set();
     let m;
