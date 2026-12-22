@@ -1,6 +1,6 @@
 # PulmoWarn 1.0 — Production Readiness & QA Report
 
-**Date:** 2026-12-21  
+**Date:** 2026-12-22 (updated after CI hang fix)  
 **Project:** PulmoWarn (Version `1.0.0`)  
 **Event:** Hack for Social Cause 2027 · Team Error Trackors (`HSC|DL|00087`)  
 **Repository:** https://github.com/AnmolGarg8/Pulmowarn  
@@ -50,10 +50,11 @@ Physical ESP32 V4.1 USB hardware testing was **not** executed during this automa
 - `public/sw.js` — cache ID updated to `pulmowarn-demo-v1.0.0`; network-first strategy for app shell (HTML/JS/CSS) with cache fallback offline, cache-first with Range support for static media assets.
 - `public/PulmoWarn-Offline.html` & `public/PulmoWarn-Source.zip` — regenerated from current PulmoWarn 1.0 source via `scripts/build-downloads.mjs`.
 - `scripts/build-downloads.mjs` *(new)* — reproducible generator for standalone offline HTML and source ZIP snapshots.
-- `scripts/e2e.mjs` *(new)* — Playwright E2E and 9-viewport responsive overflow audit.
+- `scripts/e2e.mjs` *(updated)* — replaced `npx vite preview` subprocess spawn with Vite's in-process `preview()` API, added bounded cleanup timeouts (`10 s`) for both `browser.close()` and `server.close()` (calling `httpServer.closeAllConnections()` first), and proper cleanup error reporting so Node exits naturally with code `0` on both Windows and Linux.
+- `.github/workflows/ci.yml` *(updated)* — added `timeout-minutes: 15`, installed Playwright Chromium with `--with-deps chromium`, and separated `npm run smoke`, `npm run check:links`, and `npm run e2e` into independent steps.
 - `scripts/smoke.mjs` — updated output message to `PulmoWarn 1.0`.
 - `scripts/demo-tests.cjs` — added version-consistency test and extended V4.1 serial parser rejection tests (8 → 10 tests).
-- `.github/workflows/ci.yml` — added Playwright Chromium install and `npm run e2e`.
+- `.github/workflows/ci.yml` — configured `timeout-minutes: 15`, `npx playwright install --with-deps chromium`, and separate steps for smoke, link checks, and E2E.
 - `README.md` — aligned to `PulmoWarn 1.0`, documented `scripts/build-downloads.mjs`.
 - `docs/references.md` — corrected citation #1 author group and added PMID `30219316`.
 - `docs/AI_USE_DISCLOSURE.md` — accurately lists ChatGPT/Codex, Google Antigravity, NotebookLM, and Claude without fabricated percentages or signatures.
@@ -70,10 +71,10 @@ Physical ESP32 V4.1 USB hardware testing was **not** executed during this automa
 | Security audit | `npm audit` | PASS (`found 0 vulnerabilities`) |
 | Unit tests | `vitest run` | PASS (`4` test files, `35/35` tests) |
 | Web demo checks | `node --test scripts/demo-tests.cjs` | PASS (`10/10` tests) |
-| Production build | `npm run build` | PASS (`dist/` built cleanly in `310 ms`) |
+| Production build | `npm run build` | PASS (`dist/` built cleanly in `988 ms`, no Vite config warnings) |
 | Production smoke | `npm run smoke` | PASS (`PulmoWarn 1.0 production files, script order, video, USB settings and offline bundle OK.`) |
 | Internal links | `npm run check:links` | PASS (`15` internal `href`/`src` links across `3` HTML files, `0` broken) |
-| Playwright E2E | `npm run e2e` | PASS (`12/12` checks, `0` console errors, `0` page errors, `0` horizontal overflow across `36` viewport/route pairs) |
+| Playwright E2E | `npm run e2e` | PASS (`12/12` checks, `0` console errors, `0` page errors, `0` horizontal overflow across `36` viewport/route pairs, natural exit code `0`, `PORT_4179_CLEAN=true`) |
 
 ### Playwright E2E Checks Passed
 

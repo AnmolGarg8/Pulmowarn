@@ -9,6 +9,7 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout code
@@ -29,11 +30,14 @@ jobs:
       - name: Build production bundle
         run: npm run build
 
-      - name: Install Playwright Chromium
-        run: npx playwright install chromium
+      - name: Run smoke tests
+        run: npm run smoke
 
-      - name: Verify the production files and local links
-        run: |
-          npm run smoke
-          npm run check:links
-          npm run e2e
+      - name: Check internal links
+        run: npm run check:links
+
+      - name: Install Playwright Chromium and Linux dependencies
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E tests
+        run: npm run e2e

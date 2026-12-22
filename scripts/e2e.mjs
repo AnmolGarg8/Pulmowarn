@@ -1,13 +1,14 @@
 // Comprehensive Playwright E2E and responsive viewport audit for PulmoWarn 1.0.
-// Runs against a local Vite preview server started by this script (no network needed).
+// Runs against an in-process Vite preview server (no wrapper process or network needed).
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { preview } from 'vite';
 
 const PORT = 4179;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
+const CLEANUP_TIMEOUT_MS = 10000;
 const VIEWPORTS = [
   [320, 568],
   [375, 812],
@@ -20,37 +21,37 @@ const VIEWPORTS = [
   [1920, 1080],
 ];
 
-async function waitForServer(url, timeoutMs = 15000) {
-  const start = Date.now();
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return;
-    } catch {}
-    await new Promise(r => setTimeout(r, 200));
+async function withTimeout(promise, timeoutMs, label) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${timeoutMs}ms`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
   }
-  throw new Error(`Preview server did not start at ${url} within ${timeoutMs}ms`);
-}
-
-function startPreview() {
-  return spawn(
-    process.platform === 'win32' ? 'cmd.exe' : 'npx',
-    process.platform === 'win32'
-      ? ['/c', 'npx', 'vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort']
-      : ['vite', 'preview', '--host', '127.0.0.1', '--port', String(PORT), '--strictPort'],
-    { stdio: 'pipe' }
-  );
 }
 
 async function run() {
-  const server = startPreview();
+  let server;
   let browser;
+  let testError;
   const consoleErrors = [];
   const pageErrors = [];
   const results = [];
 
   try {
-    await waitForServer(BASE_URL);
+    server = await preview({
+      preview: {
+        host: '127.0.0.1',
+        port: PORT,
+        strictPort: true,
+        open: false,
+      },
+    });
     browser = await chromium.launch({ headless: true });
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, acceptDownloads: true });
     const page = await context.newPage();
@@ -195,12 +196,33 @@ async function run() {
 
     console.log('\nPASS: Playwright E2E Audit');
     for (const r of results) console.log('  ✓ ' + r);
+  } catch (err) {
+    testError = err;
+    throw err;
   } finally {
-    if (browser) await browser.close();
-    if (process.platform === 'win32' && server.pid) {
-      spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { stdio: 'ignore' });
-    } else {
-      server.kill();
+    const cleanupErrors = [];
+    if (browser) {
+      try {
+        await withTimeout(browser.close(), CLEANUP_TIMEOUT_MS, 'Browser close');
+      } catch (err) {
+        cleanupErrors.push(err);
+      }
+    }
+    if (server) {
+      try {
+        server.httpServer?.closeAllConnections?.();
+        await withTimeout(server.close(), CLEANUP_TIMEOUT_MS, 'Preview server close');
+      } catch (err) {
+        cleanupErrors.push(err);
+      }
+    }
+    if (cleanupErrors.length > 0) {
+      for (const err of cleanupErrors) {
+        console.error('CLEANUP ERROR:', err);
+      }
+      if (!testError) {
+        throw cleanupErrors[0];
+      }
     }
   }
 }
